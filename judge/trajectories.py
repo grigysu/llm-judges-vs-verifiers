@@ -1,5 +1,6 @@
 """Turn NeMo Gym rollouts into plain trajectories that a judge can read."""
 
+import csv
 import json
 from collections import Counter
 from pathlib import Path
@@ -73,6 +74,14 @@ def _task_id(row: dict):
         if row.get(key) is not None:
             return row[key]
     raise ValueError("a rollout has no task id; save the task's id with it when collecting")
+
+
+def read_disputed(path: str | Path) -> dict[str, str]:
+    """Runs whose expected answer is disputed, from collect/disputed.py: trajectory id -> kind."""
+    if not Path(path).exists():
+        return {}
+    with open(path, encoding="utf-8", newline="") as f:
+        return {row["id"]: row["kind"] for row in csv.DictReader(f)}
 
 
 def load_gym(path: str | Path, env: str, agent: str) -> list[dict]:

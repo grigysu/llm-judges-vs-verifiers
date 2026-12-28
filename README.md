@@ -42,6 +42,7 @@ uv run python -m gateway serve --offline  # cache only, no key or internet neede
 ## Judges
 
 ```
+uv run --project collect python collect/disputed.py
 uv run python -m judge import data/rollouts/main --out data/trajectories/main
 uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajectories "data/trajectories/main/*.jsonl"
 ```
@@ -49,6 +50,8 @@ uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajec
 Modes: `pointwise`, `rubric`, `pairwise`, `final_state`. Verdicts go to `data/judgments/<mode>__<judge>.jsonl`.
 If some calls fail, run the same command again; finished ones come from the cache.
 
+- The judges' instructions are locked (`judge/frozen.json`). If anything in `judge/` changes what a judge sees, the command refuses to run.
+- Runs with a disputed expected answer (`data/disputed.csv`, from `collect/disputed.py`) are graded too, but their agreement is shown separately and they are never paired.
 - A reply that cannot be read is asked for once more, then recorded as `valid: false`.
 - `final_state` shows the judge only what the run left behind. The collector saves that with each rollout, because NeMo Gym does not.
 

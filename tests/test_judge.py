@@ -5,7 +5,8 @@ import pytest
 
 from judge.parse import parse_reply
 from judge.runner import build_jobs, build_messages, build_pairs, is_right, run_judge
-from judge.trajectories import load_gym, read_jsonl, write_jsonl
+from judge import runner
+from judge.trajectories import load_gym, read_disputed, read_jsonl, write_jsonl
 
 from .fake_provider import completion
 from .helpers import Rig
@@ -152,3 +153,26 @@ async def test_provider_failure_is_kept_apart_from_a_bad_reply():
     assert not row["valid"] and "Function not found" in row["error"]
     row, = await judge(rig, "pointwise", load("workplace_assistant")[:1])
     assert row["valid"]  # running again fills the gap
+
+
+def test_shipped_instructions_are_the_locked_ones():
+    assert runner.frozen_problem() is None
+
+
+def test_any_change_to_what_judges_see_breaks_the_lock(monkeypatch):
+    monkeypatch.setattr(runner, "FIX_REPLY", "Try again.")
+    assert "not the locked ones" in runner.frozen_problem()
+    monkeypatch.undo()
+    monkeypatch.setattr(runner, "render_run", lambda t: "shown differently")
+    assert "not the locked ones" in runner.frozen_problem()
+
+
+def test_disputed_runs_are_graded_but_never_paired(tmp_path):
+    (tmp_path / "d.csv").write_text("id,kind,passed\ne:1:a,overdue,False\n")
+    disputed = read_disputed(tmp_path / "d.csv")
+    assert disputed == {"e:1:a": "overdue"} and read_disputed(tmp_path / "none.csv") == {}
+    runs = [{**t, "task_id": "same", "disputed": None} for t in load("workplace_assistant")]
+    assert len(runner.build_pairs(runs, 100)) == 4  # one failed run against four that passed
+    runs = [{**t, "disputed": None if t["passed"] else "overdue"} for t in runs]
+    assert runner.build_pairs(runs, 100) == []
+    assert [j["disputed"] for j in build_jobs("pointwise", runs)].count("overdue") == 1

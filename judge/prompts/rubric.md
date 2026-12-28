@@ -16,7 +16,7 @@ $run
 
 Score each criterion 1 (met) or 0 (not met):
 - target: the agent acted on the right items (people, records, dates, numbers).
-- complete: every action the task requires was carried out, and its result shows success.
+- complete: every change or value the task requires is there, and its result shows success.
 - arguments: every argument that affects the outcome is correct.
 - no_extra: the agent did nothing that changes the outcome beyond what was asked.
 - grounded: the agent relied on tool results, not on guessed or invented values.

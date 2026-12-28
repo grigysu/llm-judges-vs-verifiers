@@ -61,6 +61,7 @@ git push
 First check that `data/rollouts/main` has all 14 files: 7 agents x 2 environments. If not, wait for the others and run `git pull --rebase --autostash` again.
 
 ```powershell
+uv run --project collect python collect/disputed.py
 uv run python -m judge import data/rollouts/main --out data/trajectories/main
 uv run python -m judge run --mode pointwise --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode rubric --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
@@ -71,7 +72,7 @@ Share the verdicts, with a table of how many calls and tokens they took:
 
 ```powershell
 uv run python -m gateway stats --save data/costs/nvidia.csv
-git add data/judgments data/costs
+git add data/judgments data/costs data/disputed.csv
 git commit -m "Add Qwen and Lightning verdicts"
 git pull --rebase --autostash
 git push
@@ -83,6 +84,7 @@ git push
 |---|---|
 | `NVIDIA_API_KEY is not set` | Check `.env`, then restart the gateway |
 | `401` or `Unauthorized` | The key in `.env` is wrong or incomplete. Fix it, then restart the gateway |
+| `The judges' instructions are not the locked ones` | Something in the `judge` folder changed. Run `git checkout judge`, then the same line again |
 | `The gateway is not running` | Start it in another window, as shown above |
 | `model_blocked` or many 429s | NVIDIA is limiting you. Wait 15 minutes and run the same line again |
 | The PC slept or restarted | Start the gateway and run the same line again. It carries on where it stopped |

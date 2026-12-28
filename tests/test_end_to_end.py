@@ -66,7 +66,7 @@ def test_full_path_then_offline_rerun(tmp_path):
         wait_for(f"http://127.0.0.1:{fake_port}/seen")
         wait_for(f"{url}/health")
         output = run(*judge, tmp_path / "first")
-        assert output.count("5 valid, 0 unreadable, 0 not answered; agrees with the verifier on 80.0%") == 2
+        assert output.count("5 valid, 0 unreadable, 0 not answered; agrees with the verifier on 4 of 5 (80.0%)") == 2
         assert httpx.get(f"http://127.0.0.1:{fake_port}/seen").json()["count"] == 10
 
         for p in processes:  # stop both; the rerun must work with no provider at all

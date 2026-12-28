@@ -10,4 +10,5 @@ data/*
 !data/judgments/
 !data/trial/
 !data/costs/
+!data/disputed.csv
 data/rollouts/check/

@@ -42,7 +42,7 @@ Gym also needs Python 3.13.14 or newer. NVIDIA doesn't support this setup, so ke
 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 30B (3B) | | yes | NVIDIA |
 
 - Four judges: Opus 5.6 is the large one, Haiku 5.5 the small Claude one, and two are open models. The brief needs at least 3.
-- Self-preference needs a judge that is also an agent. Opus 5.6, Haiku and Qwen are all both, so we can test it three times. For Opus it rests on few failures: it failed only 14 of its 140 runs, and 6 of those are the "overdue" tasks below.
+- Self-preference needs a judge that is also an agent. Opus 5.6, Haiku and Qwen are all both, so we can test it three times. For Opus it rests on few failures: it failed only 14 of its 140 runs, and 8 of those have disputed answers (see below).
 - We also measure family preference: are the Claude judges easier on Claude runs than the open judges are?
 - Two open agents stay. Bolt is there to produce failures: if every agent passes, kappa means little.
 - All Claude models run at low effort and at their default sampling, because they reject `temperature`. The open judges use temperature 0. Say so in the report.
@@ -117,7 +117,7 @@ Failures look genuine: missed or skipped customers, a wrong step in a long sum, 
 | Haiku 5.5 | 30 of 40 | 30 of 40 | 28 of 40 | 7 of 14 |
 
 - Only 3 of the 40 runs failed, so always answering "pass" would score 37 of 40. Haiku did worse than that.
-- Opus's one miss in each mode was the same run: it failed an agent that skipped a double negation, although every required value came out of the tools. Say in the math prompt whether a shortcut counts, before freezing it.
+- Opus's one miss in each mode was the same run: it failed an agent that skipped a double negation, although every required value came out of the tools. The locked wording now says that such shortcuts are fine.
 - All 268 judge replies were readable.
 
 ### Main runs so far (2026-12-28)
@@ -132,9 +132,38 @@ The five Claude agents finished all 140 tasks: 700 runs, none cut off or missing
 | Sonnet 5.6 | 56 of 70 | 58 of 70 |
 | Haiku 5.5 | 58 of 70 | 31 of 70 |
 
-**A problem in the expected answers.** No Claude agent passed workplace tasks 44, 148, 218, 266, 492 and 501. All six ask about "overdue" project tasks. The expected answer also counts tasks due today as overdue, while every agent counted only tasks due before today. Nothing in the task explains this rule, so a good judge would pass these runs and be marked wrong. They are 30 of the 63 failed workplace runs. Proposal: report these six tasks separately and leave them out of the main results. Decide before the judge prompts are frozen.
+### Disputed answers: kept in their own table
 
-One math task, 3733, also defeated all five agents; look at it in the hand check.
+In some tasks the expected answer rests on a rule nobody told the agents, so a judge that disagrees with the checker may be right. `collect/disputed.py` finds these runs by fixed rules that look only at the tasks and runs, never at a judge's verdict. It must be run again when Qwen's and Bolt's runs arrive.
+
+| Kind | What happens | Tasks | Runs | Of these, failed |
+|---|---|---|---|---|
+| Overdue | The expected answer also counts project tasks due today as overdue. All five agents read it as due before today | 44, 148, 218, 266, 492, 501 | 30 | 30 |
+| Powers | The expected answer groups `a ** b ** c` from the left; ordinary maths starts on the right | 1670, 3733 | 10 | 9 |
+| Order | The right charts, made in another order. The checker compares tables row by row | 327, 442 | 3 | 3 |
+| Rounding | The right values, different only after the ninth digit. The checker wants exact equality | 3082 | 2 | 2 |
+| **Total** | | | **45** | **44 of all 148 failures** |
+
+- Overdue and powers put the whole task aside, whoever ran it and whether it passed. Order and rounding put aside only the runs they hit.
+- Judges grade these runs like all others. Their agreement is reported separately, and they are never used in pairs.
+- That leaves 655 clear Claude runs, 104 of them failed.
+
+### Judge instructions: locked on 2026-12-28
+
+The wording was changed twice, using only pilot and probe runs, and is now locked. `judge/frozen.json` holds a fingerprint of everything a judge is told, and `judge run` refuses to start if it no longer matches.
+
+What changed, to match what the checkers really test:
+- **Maths:** only the values count, not the route. A skipped step is fine if the tools still returned every value.
+- **Both:** an agent that refused, stopped or asked a question instead of doing the task has failed, however sensible that was.
+- **Rubric:** "complete" now asks whether every required change or value is there, not whether every step was made.
+
+| Test runs | Old wording | Locked wording |
+|---|---|---|
+| Haiku 5.5, pointwise, 60 runs | 45 right | 52 right |
+| Haiku 5.5, rubric, 60 runs | 45 right | 47 right |
+| Opus 5.6, pointwise, 12 maths runs | 11 right | 12 right |
+
+These runs helped to choose the wording, so they are not evidence of how good the judges are.
 
 ### Agreement (goal 3)
 Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibration error. Gym's docs say hosted providers don't expose log-probabilities, so confidence is the number the judge states.
@@ -162,7 +191,8 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 
 ### Rules for a fair comparison
 - Hide the model name and remove the agent's hidden reasoning before judging.
-- Write judge prompts on the pilot tasks only, then freeze them. Pilot tasks never enter the main set.
+- Judge prompts were written on pilot and probe tasks only, then locked. Those tasks never enter the main set.
+- Report disputed answers in their own table, never in the main scores.
 - Report 95% bootstrap intervals, resampling whole tasks, since all seven agents share each task.
 - Count invalid judge replies as a result; do not drop them silently.
 
@@ -175,10 +205,10 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 | Five agents, 140 tasks each (done) | 5,252 | $14.20 |
 | Opus 5.6 as judge, at half price | 2,860 | $17 |
 | Haiku 5.5 as judge | 2,860 | $1 |
-| Trials and the pilot (done) | | $2.24 |
+| Trials, the pilot and testing the judge wording (done) | | $2.40 |
 | **Whole project, with 10-30% spare on what is left** | | **about $37-41** |
 
-Spent so far: $16.44.
+Spent so far: $16.60.
 
 - These are measured prices from the pilot, adjusted for the longer runs in the main set.
 - Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $16 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.
@@ -243,7 +273,7 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
    - at least 95% of judge replies parse;
    - the gateway holds a steady rate without repeated 429 errors;
    - the measured Claude price keeps the whole run under $50.
-3. **Freeze** model IDs, prompts, task list and package versions. Write the proposal from this file.
+3. **Freeze** model IDs, prompts, task list and package versions. Done: the judge prompts are locked, and models, tasks and packages are pinned in `config/models.yaml`, `collect/tasks/main.jsonl` and the two `uv.lock` files.
 4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.

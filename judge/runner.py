@@ -1,6 +1,8 @@
 """Build judge prompts, send them through the gateway and collect verdicts."""
 
 import asyncio
+import hashlib
+import json
 import random
 from itertools import product
 from pathlib import Path
@@ -50,9 +52,12 @@ def build_messages(mode: str, t: dict, other: dict | None = None) -> list[dict]:
 
 
 def build_pairs(trajectories: list[dict], limit: int, seed: int = 0) -> list[tuple[dict, dict]]:
-    """Pairs of one passing and one failing run of the same task, spread over tasks."""
+    """Pairs of one passing and one failing run of the same task, spread over tasks. Runs with a
+    disputed answer are left out: which of the two passed would be disputed too."""
     tasks: dict[tuple, list[dict]] = {}
     for t in sorted(trajectories, key=lambda t: t["id"]):
+        if t.get("disputed"):
+            continue
         tasks.setdefault((t["env"], t["task_id"]), []).append(t)
     rng = random.Random(seed)
     options = []
@@ -71,7 +76,7 @@ def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int 
     """One job per judge call: the messages, plus what is needed to score the answer."""
     if mode != "pairwise":
         return [{"id": t["id"], "env": t["env"], "task_id": t["task_id"], "agent": t["agent"], "passed": t["passed"],
-                 "messages": build_messages(mode, t)} for t in trajectories]
+                 "disputed": t.get("disputed"), "messages": build_messages(mode, t)} for t in trajectories]
     jobs = []
     for good, bad in build_pairs(trajectories, pairs, seed):
         for a, b in ((good, bad), (bad, good)):
@@ -129,3 +134,26 @@ def is_right(row: dict) -> bool:
     if row["mode"] == "pairwise":
         return row["winner"] == row["correct"]
     return (row["verdict"] == "pass") == row["passed"]
+
+
+# The judges' instructions are locked: changing them after seeing scores would be tuning to the answers.
+FROZEN = Path(__file__).parent / "frozen.json"
+EXAMPLE = {"id": "example", "instructions": "i", "task": "t", "tools": [{"name": "n", "description": "d"}],
+           "steps": [{"tool": "n", "arguments": "{}", "output": "o"}, {"tool": "n", "arguments": "{}", "output": None}],
+           "final_message": "m", "final_state": "s"}
+
+
+def fingerprint() -> str:
+    """Changes if anything a judge is told changes: any prompt, how a run is shown, the reply limit."""
+    environments = sorted(p.stem.removeprefix("env_") for p in PROMPTS.glob("env_*.md"))
+    told = [build_messages(mode, {**EXAMPLE, "env": env}, {**EXAMPLE, "env": env})
+            for env in environments for mode in MODES]
+    text = json.dumps([environments, told, FIX_REPLY, MAX_TOKENS], ensure_ascii=False)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def frozen_problem() -> str | None:
+    if fingerprint() == json.loads(FROZEN.read_text(encoding="utf-8"))["fingerprint"]:
+        return None
+    return ("The judges' instructions are not the locked ones, so these verdicts could not be compared with the "
+            "others. Undo the change in judge/ with: git checkout judge")

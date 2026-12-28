@@ -15,6 +15,7 @@ import pytest
 import uvicorn
 from fastapi import FastAPI, Request
 
+from disputed import disputed_run, disputed_task
 from final_state import final_state
 
 HERE = Path(__file__).parent
@@ -118,3 +119,32 @@ def test_final_state_lists_only_what_changed():
 
 def test_final_state_when_nothing_changed():
     assert "Nothing changed" in final_state("workplace_assistant", calls(("email_search_emails", {"query": "x"})))
+
+
+MAIN = {(t["env"], t["id"]): t for t in map(json.loads, open(HERE / "tasks" / "main.jsonl", encoding="utf-8"))}
+
+
+def test_disputed_tasks_are_found_by_rule():
+    found = {(env, i): disputed_task(t) for (env, i), t in MAIN.items()}
+    by_kind = {k: sorted(i for (_, i), v in found.items() if v == k) for k in ("overdue", "powers")}
+    assert by_kind == {"overdue": [44, 148, 218, 266, 492, 501], "powers": [1670, 3733]}
+
+
+def test_same_charts_in_another_order_are_disputed_but_a_missing_one_is_not():
+    task = MAIN["workplace_assistant", 442]
+    done = [{"type": "function_call", **c} for c in right_calls(task)]
+    failed = {"reward": 0.0, "response": {"output": done[::-1]}}
+    assert disputed_run(task, failed) == "order" and disputed_run(task, {**failed, "reward": 1.0}) is None
+    assert disputed_run(task, {"reward": 0.0, "response": {"output": done[:1]}}) is None
+
+
+def test_rounding_is_disputed_but_a_wrong_value_is_not():
+    task = MAIN["math_advanced_calculations", 3082]
+    want = json.loads(task["ground_truth"])
+
+    def run(values):
+        return {"reward": 0.0, "response": {"output": [
+            {"type": "function_call_output", "output": json.dumps({"solution": v})} for v in values]}}
+
+    assert disputed_run(task, run([want[0] * (1 + 1e-14), want[1]])) == "rounding"
+    assert disputed_run(task, run([want[0] * 1.001, want[1]])) is None

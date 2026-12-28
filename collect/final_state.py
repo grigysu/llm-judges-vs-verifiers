@@ -19,13 +19,13 @@ def _show(row: dict) -> str:
     return json.dumps({k: v for k, v in row.items() if v == v and v is not None}, ensure_ascii=False)
 
 
-def _replay(calls: list[dict]) -> dict:
+def replay(calls: list[dict]) -> dict:
     with contextlib.redirect_stdout(io.StringIO()):  # Gym prints tool errors
         return execute_actions_and_reset_state(calls)["containers"]
 
 
 def _changes(calls: list[dict]) -> str:
-    before, after, lines = _replay([]), _replay(calls), []
+    before, after, lines = replay([]), replay(calls), []
     for title, (container, table, key) in TABLES.items():
         old = {r[key]: r for r in getattr(before[container], table).to_dict("records")}
         new = getattr(after[container], table).to_dict("records")

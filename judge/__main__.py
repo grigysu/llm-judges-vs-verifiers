@@ -12,11 +12,18 @@ from pathlib import Path
 
 import httpx
 
-from .runner import MODES, build_jobs, is_right, run_judge
-from .trajectories import load_gym, read_jsonl, write_jsonl
+from .runner import MODES, build_jobs, frozen_problem, is_right, run_judge
+from .trajectories import load_gym, read_disputed, read_jsonl, write_jsonl
+
+
+def agreement(rows: list[dict]) -> str:
+    return f"{sum(map(is_right, rows))} of {len(rows)} ({sum(map(is_right, rows)) / len(rows):.1%})" if rows else "none"
 
 
 async def grade(args) -> int:
+    if problem := frozen_problem():
+        print(problem, file=sys.stderr)
+        return 2
     paths = [p for pattern in args.trajectories for p in sorted(glob.glob(pattern))]
     trajectories = [t for p in paths for t in read_jsonl(p)]
     if not trajectories:
@@ -30,9 +37,11 @@ async def grade(args) -> int:
         write_jsonl(args.out / f"{args.mode}__{judge}.jsonl", rows)
         valid = [r for r in rows if r["valid"]]
         errors = [r["error"] for r in rows if r["error"]]
-        agree = f"{sum(map(is_right, valid)) / len(valid):.1%}" if valid else "n/a"
+        clear, disputed = [r for r in valid if not r.get("disputed")], [r for r in valid if r.get("disputed")]
         print(f"{judge}: {len(valid)} valid, {len(rows) - len(valid) - len(errors)} unreadable, "
-              f"{len(errors)} not answered; agrees with the verifier on {agree} of valid replies")
+              f"{len(errors)} not answered; agrees with the verifier on {agreement(clear)}")
+        if disputed:
+            print(f"  disputed answers, kept apart: agrees on {agreement(disputed)}")
         if errors:
             print(f"  first problem: {errors[0]}")
         return len(errors)
@@ -52,6 +61,7 @@ def main() -> int:
     imp = commands.add_parser("import", help="convert a folder of rollouts named <env>__<agent>.jsonl")
     imp.add_argument("rollouts", type=Path)
     imp.add_argument("--out", type=Path, required=True)
+    imp.add_argument("--disputed", type=Path, default=Path("data/disputed.csv"), help="from collect/disputed.py")
 
     run = commands.add_parser("run", help="ask the judges")
     run.add_argument("--mode", choices=MODES, required=True)
@@ -64,12 +74,13 @@ def main() -> int:
 
     args = parser.parse_args()
     if args.command == "import":
-        paths = sorted(args.rollouts.glob("*__*.jsonl"))
+        paths, disputed = sorted(args.rollouts.glob("*__*.jsonl")), read_disputed(args.disputed)
         for path in paths:
             env, agent = path.stem.split("__", 1)
-            rows = load_gym(path, env, agent)
+            rows = [{**t, "disputed": disputed.get(t["id"])} for t in load_gym(path, env, agent)]
             write_jsonl(args.out / path.name, rows)
-            print(f"{path.stem}: {len(rows)} trajectories, {sum(r['passed'] for r in rows)} passed")
+            print(f"{path.stem}: {len(rows)} trajectories, {sum(r['passed'] for r in rows)} passed, "
+                  f"{sum(bool(r['disputed']) for r in rows)} disputed")
         if not paths:
             print(f"No <env>__<agent>.jsonl files in {args.rollouts}", file=sys.stderr)
         return 0 if paths else 2
