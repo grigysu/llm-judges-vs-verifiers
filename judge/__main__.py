@@ -47,8 +47,9 @@ async def grade(args) -> int:
     if not trajectories:
         print("No trajectories found.", file=sys.stderr)
         return 2
-    jobs = build_jobs(args.mode, trajectories, args.pairs, args.seed)
-    print(f"{len(trajectories)} trajectories, {len(jobs)} {args.mode} calls per judge")
+    jobs = build_jobs(args.mode, trajectories, args.pairs, args.seed, args.final_states)
+    print(f"{len(trajectories)} trajectories from {len({t['agent'] for t in trajectories})} agents, "
+          f"{len(jobs)} {args.mode} calls per judge")
 
     async def one(client: httpx.AsyncClient, judge: str) -> int:
         rows = await run_judge(client, args.gateway, judge, args.mode, jobs)
@@ -97,6 +98,7 @@ def main() -> int:
     run.add_argument("--out", type=Path, default=Path("data/judgments"))
     run.add_argument("--gateway", default="http://127.0.0.1:8080")
     run.add_argument("--pairs", type=int, default=200)
+    run.add_argument("--final-states", type=int, default=300, help="how many runs to grade in final_state mode")
     run.add_argument("--seed", type=int, default=0)
 
     args = parser.parse_args()

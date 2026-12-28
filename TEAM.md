@@ -66,6 +66,7 @@ uv run python -m judge import data/rollouts/main --out data/trajectories/main
 uv run python -m judge run --mode pointwise --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode rubric --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode pairwise --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
+uv run python -m judge run --mode final_state --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge edit --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode pointwise --judges qwen lightning --trajectories "data/trajectories/edited/*.jsonl" --out data/judgments/edited
 ```
@@ -80,7 +81,7 @@ git pull --rebase --autostash
 git push
 ```
 
-The two `edit` lines are the bias tests. Before you run them, `data/trajectories/main` must hold all 14 files, or your sample will differ from ours. The first line prints "From 7 agents" when it is right.
+Some of these lines grade a sample that the program picks by itself: 200 pairs, 300 runs for `final_state`, and 100 runs for the bias tests (the two `edit` lines). Everyone gets the same sample, but only if `data/trajectories/main` holds all 14 files. Each `main` line starts with "980 trajectories from 7 agents" when it is right. If you see fewer, stop and get the missing files first.
 
 ## If something goes wrong
 

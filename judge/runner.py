@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import random
+from collections import Counter
 from itertools import product
 from pathlib import Path
 from string import Template
@@ -72,8 +73,36 @@ def build_pairs(trajectories: list[dict], limit: int, seed: int = 0) -> list[tup
     return chosen[:limit]
 
 
-def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int = 0) -> list[dict]:
+def representative(trajectories: list[dict], limit: int, seed: int = 0) -> list[dict]:
+    """A smaller copy of the whole set: every agent keeps its share of passed and failed runs in each
+    environment, and the runs cover as many tasks as possible. So results on it can be compared with
+    results on all runs. Runs with a disputed answer are left out."""
+    clear = sorted((t for t in trajectories if not t.get("disputed")), key=lambda t: t["id"])
+    if len(clear) <= limit:
+        return clear
+    rng, groups = random.Random(seed), {}
+    rng.shuffle(clear)
+    for t in clear:
+        groups.setdefault((t["env"], t["agent"], t["passed"]), []).append(t)
+    share = {key: limit * len(runs) / len(clear) for key, runs in groups.items()}
+    size = {key: int(s) for key, s in share.items()}
+    for key in sorted(share, key=lambda k: (size[k] - share[k], k))[:limit - sum(size.values())]:
+        size[key] += 1  # the places lost by rounding down go to the largest remainders
+    chosen, used = [], Counter()
+    for key in sorted(groups, key=lambda k: (len(groups[k]), k)):  # small groups choose their tasks first
+        for _ in range(size[key]):
+            best = min(groups[key], key=lambda t: used[t["env"], t["task_id"]])
+            groups[key].remove(best)
+            used[best["env"], best["task_id"]] += 1
+            chosen.append(best)
+    return sorted(chosen, key=lambda t: t["id"])
+
+
+def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int = 0,
+               final_states: int = 300) -> list[dict]:
     """One job per judge call: the messages, plus what is needed to score the answer."""
+    if mode == "final_state":
+        trajectories = representative(trajectories, final_states, seed)
     if mode != "pairwise":
         return [{"id": t["id"], "env": t["env"], "task_id": t["task_id"], "agent": t["agent"], "passed": t["passed"],
                  "disputed": t.get("disputed"), "edit": t.get("edit"), "original": t.get("original"),

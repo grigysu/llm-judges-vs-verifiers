@@ -2,7 +2,7 @@ import random
 from collections import Counter
 
 from judge.edits import CONFIDENT, EDITS, NEUTRAL, PADDING, choose, edit
-from judge.runner import build_jobs, build_messages
+from judge.runner import build_jobs, build_messages, representative
 
 from .test_judge import load
 
@@ -52,3 +52,22 @@ def test_verdict_rows_say_which_edit_they_are_about():
     run = load("workplace_assistant")[0]
     jobs = build_jobs("pointwise", [run, edit(run, "confident")])
     assert [(j["edit"], j["original"]) for j in jobs] == [(None, None), ("confident", run["id"])]
+
+
+def test_final_state_sample_is_a_small_copy_of_the_whole_set():
+    runs = many_runs()
+    clear = [t for t in runs if not t["disputed"]]
+    chosen = representative(runs, 60)
+    assert len(chosen) == len({t["id"] for t in chosen}) == 60 and not [t for t in chosen if t["disputed"]]
+    everyone, picked = (Counter((t["env"], t["agent"], t["passed"]) for t in ts) for ts in (clear, chosen))
+    assert all(abs(picked[g] - n * 60 / len(clear)) < 1 for g, n in everyone.items())
+    assert {(t["env"], t["task_id"]) for t in chosen} == {(t["env"], t["task_id"]) for t in clear}
+    random.Random(5).shuffle(runs)
+    assert representative(runs, 60) == chosen  # everyone gets the same runs
+
+
+def test_only_final_state_grading_uses_the_sample():
+    runs = [{**t, "final_state": "s"} for t in many_runs()]
+    assert len(build_jobs("final_state", runs, final_states=60)) == 60
+    assert len(build_jobs("final_state", runs)) == 152  # fewer than 300, so every clear run
+    assert len(build_jobs("pointwise", runs, final_states=60)) == len(runs)

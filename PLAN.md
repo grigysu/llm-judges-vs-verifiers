@@ -76,10 +76,12 @@ I read both `verify()` functions. This decides what the judges must be asked.
 | 2 | Rubric judging | 980 x 4 | 3,920 |
 | 3 | Pairwise, both orders: same task, one pass and one fail | 200 pairs x 2 x 4 | 1,600 |
 | 4 | Edited final messages: padded, falsely confident, or neutral | 100 runs x 3 edits x 4 judges | 1,200 |
-| 5 | Final state only, no trajectory | 300 x 4 | 1,200 |
+| 5 | Final state only, no trajectory | 300 runs x 4 | 1,200 |
 | | **Core total** | | **19,190** |
 | 6 | Stretch: cost and accuracy of small against large judges | Opus 5.6 against Haiku, Qwen and Lightning, from experiments 1-3 | none |
 | 7 | Stretch: Armenian, FLORES English to Armenian | 100 sentences x 3 translators, 3 judges | 1,200 |
+
+**The 300 runs of experiment 5** are a small copy of the whole set, so they can be compared with results on all runs. Every agent keeps its share of passed and failed runs in each environment, the runs cover as many tasks as possible, and disputed answers are left out. `judge run --mode final_state` picks them by a fixed rule, so everyone grades the same ones. On the 700 Claude runs it picks 15.7% failed runs, against 15.9% of all clear runs, from all 132 clear tasks.
 
 Agent calls use the pilot's real turn counts. All agents share the 140 tasks, so each environment's results rest on 70 independent items.
 

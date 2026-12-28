@@ -60,6 +60,7 @@ uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajec
 - The judges' instructions are locked (`judge/frozen.json`). If anything in `judge/` changes what a judge sees, the command refuses to run.
 - Runs with a disputed expected answer (`data/disputed.csv`, from `collect/disputed.py`) are graded too, but their agreement is shown separately and they are never paired.
 - A reply that cannot be read is asked for once more, then recorded as `valid: false`.
+- `pairwise` picks 200 pairs and `final_state` 300 runs, always the same ones for the same rollouts. Have all rollouts in place first.
 - `final_state` shows the judge only what the run left behind. The collector saves that with each rollout, because NeMo Gym does not.
 
 ## Results
