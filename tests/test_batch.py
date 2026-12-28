@@ -123,3 +123,11 @@ async def test_six_hundred_calls_fit_in_one_batch():
 def test_only_claude_models_can_be_batched():
     with pytest.raises(ValueError, match="only with Anthropic"):
         make_config(models={"a": {"batch": True}})
+
+
+async def test_agent_turns_are_never_batched():
+    rig = Rig(providers=RICH)
+    tool = {"type": "function", "function": {"name": "add", "parameters": {"type": "object", "properties": {}}}}
+    reply = await rig.ask("hi", model="h", max_tokens=100, tools=[tool])
+    assert reply.status_code == 200 and len(rig.fake.seen) == 1 and not rig.fake.batches
+    assert rig.store.spent("claude") == pytest.approx(0.004)  # full price

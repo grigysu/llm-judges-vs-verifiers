@@ -39,7 +39,7 @@ models:
   qwen:      {provider: nvidia, id: qwen/qwen4-35b-a3b, rpm: 12, max_concurrent: 4}
   # Spare, not in the current plan.
   minimax:   {provider: nvidia, id: minimaxai/minimax-m3.1-flash, rpm: 12, max_concurrent: 4}
-  # Claude agents (the first four) and the large judge (opus-5.6), all at low effort.
+  # Claude agents, all at low effort. opus-5.6 is also the large judge.
   # They reject temperature and top_p, so they run at the default setting.
   opus-5:
     provider: anthropic
@@ -81,7 +81,7 @@ models:
     omit: [temperature, top_p]
     extra_body: {max_tokens: 8000, output_config: {effort: low}}
     price: {input: 4, output: 20, cache_read: 0.2, cache_write: 5}  # full price; batch pays half
-    batch: true  # half price, but a grading run takes minutes to hours
+    batch: true  # grading at half price, taking minutes to hours; agent turns go out directly
   # Fallbacks on OpenRouter's free tier.
   or-lightning: {provider: openrouter, id: "nvidia/nemotron-3.5-lightning:free", rpm: 18, max_concurrent: 4}
   or-gemma:     {provider: openrouter, id: "google/gemma-4-31b-it:free", rpm: 18, max_concurrent: 4}

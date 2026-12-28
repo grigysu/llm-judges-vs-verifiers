@@ -58,7 +58,7 @@ git push
 
 ## 3. Run the judges
 
-First check that `data/rollouts/main` has all 12 files: 6 agents x 2 environments. If not, wait for the others and run `git pull --rebase --autostash` again.
+First check that `data/rollouts/main` has all 14 files: 7 agents x 2 environments. If not, wait for the others and run `git pull --rebase --autostash` again.
 
 ```powershell
 uv run python -m judge import data/rollouts/main --out data/trajectories/main

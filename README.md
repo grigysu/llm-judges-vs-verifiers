@@ -54,14 +54,14 @@ If some calls fail, run the same command again; finished ones come from the cach
 
 ## Claude models
 
-`opus-5`, `sonnet-5`, `sonnet-5.6` and `haiku-5.5` are agents; `opus-5.6` is the large judge, and `haiku-5.5` also judges. All run at low effort through Anthropic's own API.
+`opus-5`, `opus-5.6`, `sonnet-5`, `sonnet-5.6` and `haiku-5.5` are agents. `opus-5.6` is also the large judge, and `haiku-5.5` the small one. All run at low effort through Anthropic's own API.
 
 - Sign in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`. A key wins if both exist. Get the `ant` tool with `winget install --id Anthropic.Ant -e`, or see its [quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart).
 - They are paid per call through the API. All Claude calls stop at $48 (`max_usd` in `config/models.yaml`).
 - They reject `temperature`, so they run at the default setting while the open judges use 0. Say so in the report.
 - Automatic fallback to another Claude model is off on purpose, so every reply comes from the model named.
 - For agents, the gateway saves Claude's hidden thinking and returns it with each tool result. A run must therefore start and finish on the same gateway database.
-- `opus-5.6` has `batch: true`: its calls go out together at half price through Anthropic's Batch API. Replies usually take minutes, at most 24 hours. If you stop the gateway meanwhile, start it again later and repeat the command: it collects the results and pays nothing twice.
+- `opus-5.6` has `batch: true`: its grading calls go out together at half price through Anthropic's Batch API. Replies usually take minutes, at most 24 hours. If you stop the gateway meanwhile, start it again later and repeat the command: it collects the results and pays nothing twice.
 - The tool list and the run so far are cached at Anthropic, which makes later turns much cheaper.
 - A tool's `strict` flag is ignored for Claude. Forcing a tool call and images are refused.
 

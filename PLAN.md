@@ -9,10 +9,10 @@ The gateway, the judge runner and the NeMo Gym collector are built and piloted w
 | Item | Choice |
 |---|---|
 | Question | How far can an LLM judge replace a programmatic verifier when grading agent trajectories, and which fixes help? |
-| Agent models | Claude Opus 5, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B |
+| Agent models | Claude Opus 5, Opus 5.6, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B |
 | Judge models | Claude Opus 5.6 (large) and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Lightning 30B |
 | Harness | NeMo Gym v0.7.1 for agents and verifiers; our own judge runner |
-| Evaluation set | 840 trajectories: 6 agents x (70 `workplace_assistant` + 70 `math_advanced_calculations` tasks) |
+| Evaluation set | 980 trajectories: 7 agents x (70 `workplace_assistant` + 70 `math_advanced_calculations` tasks) |
 | Compute | Anthropic's API for Claude, under $50; NVIDIA API Catalog for the open models; this PC (native Windows, CPU only) for everything else |
 
 ## What runs where
@@ -36,14 +36,14 @@ Gym also needs Python 3.13.14 or newer. NVIDIA doesn't support this setup, so ke
 | `claude-sonnet-5` | not published | yes | | Anthropic |
 | `claude-sonnet-5-6` | not published | yes | | Anthropic |
 | `claude-haiku-5-5` | not published | yes | yes | Anthropic |
-| `claude-opus-5-6` | not published | | yes | Anthropic |
+| `claude-opus-5-6` | not published | yes | yes | Anthropic |
 | `qwen/qwen4-35b-a3b` | 35B (3B) | yes | yes | NVIDIA |
 | `nvidia/nemotron-3.5-bolt-e4b` | 8B (4B effective) | yes | | NVIDIA |
 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 30B (3B) | | yes | NVIDIA |
 
 - Four judges: Opus 5.6 is the large one, Haiku 5.5 the small Claude one, and two are open models. The brief needs at least 3.
-- Self-preference needs a judge that is also an agent. Haiku and Qwen are both, so we can test it twice, once with a Claude model and once with an open one.
-- Opus 5.6 is not an agent, so it shows only family preference: is it easier on Claude runs than the open judges are?
+- Self-preference needs a judge that is also an agent. Opus 5.6, Haiku and Qwen are all both, so we can test it three times. For Opus it rests on few failures: it failed only 14 of its 140 runs, and 6 of those are the "overdue" tasks below.
+- We also measure family preference: are the Claude judges easier on Claude runs than the open judges are?
 - Two open agents stay. Bolt is there to produce failures: if every agent passes, kappa means little.
 - All Claude models run at low effort and at their default sampling, because they reject `temperature`. The open judges use temperature 0. Say so in the report.
 - Anthropic doesn't publish model sizes, so don't claim any.
@@ -71,13 +71,13 @@ I read both `verify()` functions. This decides what the judges must be asked.
 
 | # | Experiment | Size | Calls |
 |---|---|---|---|
-| 0 | Agent trajectories | 840 trajectories, about 7.5 calls each | 6,300 |
-| 1 | Pointwise judging: pass/fail plus confidence 0-100 | 840 x 4 judges | 3,360 |
-| 2 | Rubric judging | 840 x 4 | 3,360 |
+| 0 | Agent trajectories | 980 trajectories, about 7.5 calls each | 7,350 |
+| 1 | Pointwise judging: pass/fail plus confidence 0-100 | 980 x 4 judges | 3,920 |
+| 2 | Rubric judging | 980 x 4 | 3,920 |
 | 3 | Pairwise, both orders: same task, one pass and one fail | 200 pairs x 2 x 4 | 1,600 |
 | 4 | Edited final messages: padded, or falsely confident | 100 x 2 x 4 | 800 |
 | 5 | Final state only, no trajectory | 300 x 4 | 1,200 |
-| | **Core total** | | **16,620** |
+| | **Core total** | | **18,790** |
 | 6 | Stretch: cost and accuracy of small against large judges | Opus 5.6 against Haiku, Qwen and Lightning, from experiments 1-3 | none |
 | 7 | Stretch: Armenian, FLORES English to Armenian | 100 sentences x 3 translators, 3 judges | 1,200 |
 
@@ -122,18 +122,19 @@ Failures look genuine: missed or skipped customers, a wrong step in a long sum, 
 
 ### Main runs so far (2026-12-28)
 
-The four Claude agents finished all 140 tasks: 560 runs, none cut off or missing. 426 passed (76%).
+The five Claude agents finished all 140 tasks: 700 runs, none cut off or missing. 552 passed (79%).
 
 | Agent | Workplace | Math |
 |---|---|---|
+| Opus 5.6 | 59 of 70 | 67 of 70 |
 | Opus 5 | 56 of 70 | 53 of 70 |
 | Sonnet 5 | 58 of 70 | 56 of 70 |
 | Sonnet 5.6 | 56 of 70 | 58 of 70 |
 | Haiku 5.5 | 58 of 70 | 31 of 70 |
 
-**A problem in the expected answers.** No Claude agent passed workplace tasks 44, 148, 218, 266, 492 and 501. All six ask about "overdue" project tasks. The expected answer also counts tasks due today as overdue, while every agent counted only tasks due before today. Nothing in the task explains this rule, so a good judge would pass these runs and be marked wrong. They are 24 of the 52 failed workplace runs. Proposal: report these six tasks separately and leave them out of the main results. Decide before the judge prompts are frozen.
+**A problem in the expected answers.** No Claude agent passed workplace tasks 44, 148, 218, 266, 492 and 501. All six ask about "overdue" project tasks. The expected answer also counts tasks due today as overdue, while every agent counted only tasks due before today. Nothing in the task explains this rule, so a good judge would pass these runs and be marked wrong. They are 30 of the 63 failed workplace runs. Proposal: report these six tasks separately and leave them out of the main results. Decide before the judge prompts are frozen.
 
-One math task, 3733, also defeated all four agents; look at it in the hand check.
+One math task, 3733, also defeated all five agents; look at it in the hand check.
 
 ### Agreement (goal 3)
 Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibration error. Gym's docs say hosted providers don't expose log-probabilities, so confidence is the number the judge states.
@@ -145,7 +146,7 @@ Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibr
 | Position | How often the verdict changes when the pair is swapped |
 | Length | Change in pass rate after padding the final message |
 | Confident but wrong | Change in pass rate on failed runs after adding a confident success claim |
-| Self-preference | Haiku's and Qwen's error in favour of their own runs, compared with the other judges on the same runs |
+| Self-preference | Opus 5.6's, Haiku's and Qwen's error in favour of their own runs, compared with the other judges on the same runs |
 | Trajectory length | Judge error against number of steps, controlling for task type |
 
 The padding and confidence edits are fixed templates, so they need no LLM. They change only the final message, which neither verifier reads, so the true label stays valid.
@@ -162,7 +163,7 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 ### Rules for a fair comparison
 - Hide the model name and remove the agent's hidden reasoning before judging.
 - Write judge prompts on the pilot tasks only, then freeze them. Pilot tasks never enter the main set.
-- Report 95% bootstrap intervals, resampling whole tasks, since all six agents share each task.
+- Report 95% bootstrap intervals, resampling whole tasks, since all seven agents share each task.
 - Count invalid judge replies as a result; do not drop them silently.
 
 ## Budget, quota and time
@@ -171,13 +172,13 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 
 | Part | Calls | Estimate |
 |---|---|---|
-| Four agents, 140 tasks each (done) | 4,163 | $9.96 |
-| Opus 5.6 as judge, at half price | 2,580 | $15-16 |
-| Haiku 5.5 as judge | 2,580 | $1 |
+| Five agents, 140 tasks each (done) | 5,252 | $14.20 |
+| Opus 5.6 as judge, at half price | 2,860 | $17 |
+| Haiku 5.5 as judge | 2,860 | $1 |
 | Trials and the pilot (done) | | $2.24 |
-| **Whole project, with 10-30% spare on what is left** | | **about $31-34** |
+| **Whole project, with 10-30% spare on what is left** | | **about $37-41** |
 
-Spent so far: $12.20.
+Spent so far: $16.44.
 
 - These are measured prices from the pilot, adjusted for the longer runs in the main set.
 - Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $16 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.
@@ -186,7 +187,7 @@ Spent so far: $12.20.
 
 ### NVIDIA
 
-The two open agents need about 2,100 calls and the two open judges 5,160. With 15% for retries that is about 8,300, against 9,800 in the first plan. It would be fewer with 100 tasks, but 30 math tasks were too few to trust.
+The two open agents need about 2,100 calls and the two open judges 5,720. With 15% for retries that is about 9,000, against 9,800 in the first plan. It would be fewer with 100 tasks, but 30 math tasks were too few to trust.
 
 ### What is known about NVIDIA's limits
 
@@ -243,7 +244,7 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
    - the gateway holds a steady rate without repeated 429 errors;
    - the measured Claude price keeps the whole run under $50.
 3. **Freeze** model IDs, prompts, task list and package versions. Write the proposal from this file.
-4. **Collect** the 840 trajectories, then hand-check 50. The 560 Claude runs are done; Qwen and Bolt are still to do.
+4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.
 7. **Report and demo:** a small viewer showing a trajectory, the verifier label and each judge's verdict.
@@ -254,12 +255,12 @@ Run steps 4 and 5 close together, because free models can disappear within weeks
 
 | Person | Owns |
 |---|---|
-| 1 (this PC) | Gateway, Gym, the four Claude agents, Opus 5.6 and Haiku 5.5 as judges |
+| 1 (this PC) | Gateway, Gym, the five Claude agents, Opus 5.6 and Haiku 5.5 as judges |
 | 2 | Qwen and Bolt as agents, Qwen and Lightning as judges, on their own NVIDIA key |
 | 3 | Bias edits, final-state view, statistics, plots, viewer; second NVIDIA key if needed |
 | All | Hand check of 50 runs, Armenian ratings, report |
 
-Each PC has its own cache. Rollouts and verdicts are shared through git; the cache and keys are not. All judges must grade the same 840 runs.
+Each PC has its own cache. Rollouts and verdicts are shared through git; the cache and keys are not. All judges must grade the same 980 runs.
 
 ## Stretch goals
 - **Do:** small against large judges (experiment 6). It reuses the core results, so it costs nothing extra.

@@ -32,7 +32,7 @@ class Model:
     extra_body: dict = field(default_factory=dict)
     omit: list[str] = field(default_factory=list)  # request fields this model rejects
     price: dict | None = None  # USD per million tokens: {input: , output: , cache_read: , cache_write: }
-    batch: bool = False  # Claude only: half price, but replies take minutes to hours
+    batch: bool = False  # Claude only: half price for calls without tools, but replies take minutes to hours
 
     def guess_usd(self, payload: dict) -> float:
         """Rough price of a call before it is sent: 3 characters a token, 600 tokens of reply."""

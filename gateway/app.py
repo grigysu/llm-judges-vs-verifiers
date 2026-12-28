@@ -119,7 +119,7 @@ class Gateway:
             self._claude_client(provider, api_key)  # fails here when there is no key and no sign-in
         elif not api_key:
             raise GatewayError(401, "invalid_api_key", f"{provider.api_key_env} is not set; add it to .env")
-        if model.batch:
+        if model.batch and not payload.get("tools"):  # an agent needs each reply before its next turn
             return await self.batcher.ask(model, payload, key, run, sample)
 
         retry, problem = self.config.retry, "no tries made"
