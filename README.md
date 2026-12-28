@@ -1,0 +1,95 @@
+# Project G: Can LLM Judges Grade Agents?
+
+All LLM calls go to hosted APIs through a small local gateway. See [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
+
+## Set up
+
+```
+uv sync
+```
+
+Copy `.env.example` to `.env` and add your own keys. The Claude models need a sign-in with `ant auth login` or an Anthropic key; the open models need an NVIDIA key. `.env` is not in git.
+
+## Gateway
+
+```
+uv run python -m gateway serve
+```
+
+It listens on `http://127.0.0.1:8080/v1` and accepts normal OpenAI chat requests. Use a short model name from [config/models.yaml](config/models.yaml), such as `qwen`.
+
+| It does | How |
+|---|---|
+| Cache | Every good reply is kept in `data/gateway.sqlite`. The same request never goes out twice. |
+| Throttle | Even spacing per model and per account. A 429 halves that model's rate and pauses it; the rate recovers later. |
+| Stop when blocked | After 5 slowdowns in a row it leaves the model alone for 15 minutes. |
+| Retry | Timeouts, 5xx errors and broken replies, up to 8 tries. Errors are never cached. |
+| Pin models | Anything not in the config is refused. |
+| Cost log | Calls, tries, tokens, time and US dollars per run and model. |
+| Spending cap | A paid provider stops at `max_usd`, counted from our own price list since the database was created. Up to `max_concurrent` calls already running can go past it. |
+
+Put a run name and sample number in the address to label costs and to ask for a fresh repeat:
+`http://127.0.0.1:8080/r/<run>/<sample>/v1`
+
+```
+uv run python -m gateway stats            # cost table
+uv run python -m gateway stats --save data/costs/claude.csv   # and a copy to share in git
+uv run python -m gateway serve --offline  # cache only, no key or internet needed
+```
+
+**Set your real limit.** NVIDIA shows your account's maximum at the top right of build.nvidia.com. Put a slightly lower number in `providers.nvidia.rpm`.
+
+## Judges
+
+```
+uv run python -m judge import data/rollouts/main --out data/trajectories/main
+uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajectories "data/trajectories/main/*.jsonl"
+```
+
+Modes: `pointwise`, `rubric`, `pairwise`, `final_state`. Verdicts go to `data/judgments/<mode>__<judge>.jsonl`.
+If some calls fail, run the same command again; finished ones come from the cache.
+
+- A reply that cannot be read is asked for once more, then recorded as `valid: false`.
+- `final_state` shows the judge only what the run left behind. The collector saves that with each rollout, because NeMo Gym does not.
+
+## Claude models
+
+`opus-5`, `sonnet-5`, `sonnet-5.6` and `haiku-5.5` are agents; `opus-5.6` is the large judge, and `haiku-5.5` also judges. All run at low effort through Anthropic's own API.
+
+- Sign in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`. A key wins if both exist. Get the `ant` tool with `winget install --id Anthropic.Ant -e`, or see its [quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart).
+- They are paid per call through the API. All Claude calls stop at $48 (`max_usd` in `config/models.yaml`).
+- They reject `temperature`, so they run at the default setting while the open judges use 0. Say so in the report.
+- Automatic fallback to another Claude model is off on purpose, so every reply comes from the model named.
+- For agents, the gateway saves Claude's hidden thinking and returns it with each tool result. A run must therefore start and finish on the same gateway database.
+- `opus-5.6` has `batch: true`: its calls go out together at half price through Anthropic's Batch API. Replies usually take minutes, at most 24 hours. If you stop the gateway meanwhile, start it again later and repeat the command: it collects the results and pays nothing twice.
+- The tool list and the run so far are cached at Anthropic, which makes later turns much cheaper.
+- A tool's `strict` flag is ignored for Claude. Forcing a tool call and images are refused.
+
+## NeMo Gym agents
+
+Gym 0.7.1 has its own environment in `collect/`, because it needs an older `anthropic` than the gateway.
+
+```
+uv sync --project collect
+uv run --project collect python collect/run.py --set pilot --agents haiku-5.5 opus-5
+```
+
+- It uses Gym's own agent, tools and verifiers, and works on normal Windows without WSL2. NVIDIA does not support that, so keep the version pinned.
+- Rollouts go to `data/rollouts/<set>/<env>__<agent>.jsonl`. If some runs fail, repeat the command; finished model calls are free.
+- `collect/pick_tasks.py` chose the task sets in `collect/tasks/`. Everyone must use the same files, so do not run it again after the main run starts.
+- For repeats, use a new `--sample` number, or they will be cache copies.
+
+## Tests
+
+```
+uv run pytest
+uv run --directory collect pytest
+```
+
+They use a fake provider, so they need no key and no internet.
+
+## Data and licences
+
+- `collect/tasks/` contains tasks from NVIDIA's [Nemotron-RL-agent-workplace_assistant](https://huggingface.co/datasets/nvidia/Nemotron-RL-agent-workplace_assistant) and [Nemotron-RL-math-advanced_calculations](https://huggingface.co/datasets/nvidia/Nemotron-RL-math-advanced_calculations), both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 160 tasks, put the maths tasks into Gym's format and worked out their answers with Gym's calculators. The runs in `data/` repeat these tasks.
+- `tests/fixtures/` contains example runs from [NVIDIA NeMo Gym](https://github.com/NVIDIA-NeMo/Gym) under [Apache 2.0](licenses/NeMo-Gym-Apache-2.0.txt).
+- The people, emails and customers in these files are synthetic, not real.

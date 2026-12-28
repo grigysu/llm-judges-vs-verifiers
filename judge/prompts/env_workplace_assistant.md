@@ -1,0 +1,1 @@
+The agent works on five databases: calendar, email, analytics, project tasks and customer records. A run passes only if every change the task requires was made with the right values, and nothing else was changed. Reading data changes nothing.

@@ -1,0 +1,17 @@
+# NeMo Gym needs its own environment: it pins an older `anthropic` than the gateway uses.
+[project]
+name = "project-g-collect"
+version = "0.1.0"
+requires-python = ">=3.13.14,<3.14"
+dependencies = ["nemo-gym==0.7.1", "pandas"]
+
+[tool.uv]
+package = false
+# uvloop has no Windows version. It only makes the servers faster.
+override-dependencies = ["uvloop; sys_platform != 'win32'"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::DeprecationWarning", "ignore:The inplace keyword"]

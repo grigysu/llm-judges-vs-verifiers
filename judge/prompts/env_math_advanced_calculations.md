@@ -1,0 +1,1 @@
+The calculators here belong to an alternate universe and often differ from ordinary mathematics. Treat every tool output as correct, and never check it with your own arithmetic. A run passes only if its tool calls produced every value the task needs, each computed with the given tools from the right inputs.

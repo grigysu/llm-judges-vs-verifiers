@@ -1,0 +1,13 @@
+# Keys stay on each PC.
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Results are shared; the call cache and files we can rebuild are not.
+data/*
+!data/rollouts/
+!data/judgments/
+!data/trial/
+!data/costs/
+data/rollouts/check/

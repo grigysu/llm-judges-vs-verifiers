@@ -1,0 +1,131 @@
+"""Build judge prompts, send them through the gateway and collect verdicts."""
+
+import asyncio
+import random
+from itertools import product
+from pathlib import Path
+from string import Template
+
+import httpx
+
+from .parse import parse_reply
+
+MODES = ("pointwise", "rubric", "pairwise", "final_state")
+PROMPTS = Path(__file__).parent / "prompts"
+MAX_TOKENS = 4096
+FIX_REPLY = "That was not a valid reply. Answer again with only the JSON object described above."
+
+
+def _prompt(name: str, **values: str) -> str:
+    return Template((PROMPTS / f"{name}.md").read_text(encoding="utf-8")).substitute(values).strip()
+
+
+def render_run(t: dict) -> str:
+    lines = []
+    for n, step in enumerate(t["steps"], 1):
+        output = "(no result)" if step["output"] is None else step["output"]
+        lines.append(f"Step {n}: {step['tool']}({step['arguments']})\nResult: {output}")
+    lines.append(f"Final message: {t['final_message'] or '(none)'}")
+    return "\n\n".join(lines)
+
+
+def build_messages(mode: str, t: dict, other: dict | None = None) -> list[dict]:
+    """`t` is the run to grade. For pairwise, `t` is shown as A and `other` as B."""
+    values = {
+        "instructions": t["instructions"] or "(none)",
+        "task": t["task"],
+        "tools": "\n".join(f"- {x['name']}: {x['description']}" for x in t["tools"]),
+    }
+    if mode == "pairwise":
+        values |= {"run_a": render_run(t), "run_b": render_run(other)}
+    elif mode == "final_state":
+        if not t.get("final_state"):
+            raise ValueError(f"{t['id']} has no final_state; it must be saved when rollouts are collected")
+        values["final_state"] = t["final_state"]
+    else:
+        values["run"] = render_run(t)
+    environment = _prompt(f"env_{t['env']}")
+    return [{"role": "system", "content": _prompt("system", environment=environment)},
+            {"role": "user", "content": _prompt(mode, **values)}]
+
+
+def build_pairs(trajectories: list[dict], limit: int, seed: int = 0) -> list[tuple[dict, dict]]:
+    """Pairs of one passing and one failing run of the same task, spread over tasks."""
+    tasks: dict[tuple, list[dict]] = {}
+    for t in sorted(trajectories, key=lambda t: t["id"]):
+        tasks.setdefault((t["env"], t["task_id"]), []).append(t)
+    rng = random.Random(seed)
+    options = []
+    for runs in tasks.values():
+        pairs = list(product([r for r in runs if r["passed"]], [r for r in runs if not r["passed"]]))
+        rng.shuffle(pairs)
+        options.append(pairs)
+    rng.shuffle(options)
+    chosen = []
+    while len(chosen) < limit and any(options):  # one pair per task, then a second round
+        chosen += [pairs.pop() for pairs in options if pairs]
+    return chosen[:limit]
+
+
+def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int = 0) -> list[dict]:
+    """One job per judge call: the messages, plus what is needed to score the answer."""
+    if mode != "pairwise":
+        return [{"id": t["id"], "env": t["env"], "task_id": t["task_id"], "agent": t["agent"], "passed": t["passed"],
+                 "messages": build_messages(mode, t)} for t in trajectories]
+    jobs = []
+    for good, bad in build_pairs(trajectories, pairs, seed):
+        for a, b in ((good, bad), (bad, good)):
+            jobs.append({"id": f"{good['id']}|{bad['id']}", "env": good["env"], "task_id": good["task_id"],
+                         "agent_a": a["agent"], "agent_b": b["agent"], "correct": "A" if a is good else "B",
+                         "messages": build_messages(mode, a, b)})
+    return jobs
+
+
+async def ask(client: httpx.AsyncClient, base_url: str, judge: str, mode: str, job: dict) -> dict:
+    """Ask once, and once more if the reply cannot be read."""
+    row = {"judge": judge, "mode": mode, **{k: v for k, v in job.items() if k != "messages"},
+           "valid": False, "asked": 0, "error": None, "raw": []}
+    messages = job["messages"]
+    while row["asked"] < 2 and not row["valid"]:
+        row["asked"] += 1
+        try:
+            reply = await client.post(
+                f"{base_url}/r/judge-{mode}/0/v1/chat/completions",
+                json={"model": judge, "messages": messages, "temperature": 0, "max_tokens": MAX_TOKENS},
+                timeout=None,  # the gateway decides how long to wait
+            )
+            data = reply.json()
+        except (httpx.HTTPError, ValueError) as e:
+            row["error"] = f"{type(e).__name__}: {e}"
+            break
+        if reply.status_code != 200:
+            row["error"] = data["error"]["message"]
+            break
+        choice = data["choices"][0]
+        text = choice["message"].get("content") or ""
+        row["raw"].append(text)
+        row["finish_reason"] = choice.get("finish_reason")
+        if parsed := parse_reply(text, mode):
+            row |= {"valid": True, **parsed}
+        messages = [*messages, {"role": "assistant", "content": text or "(empty)"},
+                    {"role": "user", "content": FIX_REPLY}]
+    return row
+
+
+async def run_judge(client: httpx.AsyncClient, base_url: str, judge: str, mode: str, jobs: list[dict],
+                    concurrency: int = 1000) -> list[dict]:
+    """Hand everything to the gateway at once: it does the pacing, and it needs to see all
+    calls together to send them as one half-price batch."""
+    limit = asyncio.Semaphore(concurrency)
+
+    async def one(job: dict) -> dict:
+        async with limit:
+            return await ask(client, base_url, judge, mode, job)
+
+    return list(await asyncio.gather(*(one(job) for job in jobs)))
+
+
+def is_right(row: dict) -> bool:
+    if row["mode"] == "pairwise":
+        return row["winner"] == row["correct"]
+    return (row["verdict"] == "pass") == row["passed"]

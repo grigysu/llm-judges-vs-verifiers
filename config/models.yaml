@@ -1,0 +1,95 @@
+# Every hosted model the project may call. The gateway refuses anything else,
+# so a typo or an unpinned model cannot slip into an experiment.
+#
+# Limits, checked 2026-12-28:
+#   NVIDIA publishes no numbers. Staff say limits differ by model, and that each
+#   account's maximum is shown at the top right of build.nvidia.com. Users report
+#   about 40 requests/min. We start below that; the gateway slows a model down
+#   further by itself when it gets a 429.
+#   OpenRouter documents 20/min and 50/day for ":free" models, or 1000/day after
+#   buying 10 credits.
+#   Anthropic: reply headers show 1,000-4,000 requests/min per model on our account.
+#   We stay far below that, so the spending cap can act in time.
+
+providers:
+  nvidia:
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    rpm: 30
+    max_concurrent: 8
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    rpm: 18
+    max_concurrent: 4
+    requests_per_day: 50
+  anthropic:
+    # Costs real money. max_usd is our own stop, counted from tokens
+    # and the prices below. The budget is $50; the last calls can go slightly past the cap.
+    api: anthropic
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    rpm: 400
+    max_concurrent: 16
+    max_usd: 48
+
+models:
+  bolt:      {provider: nvidia, id: nvidia/nemotron-3.5-bolt-e4b, rpm: 12, max_concurrent: 4}
+  lightning: {provider: nvidia, id: nvidia/nemotron-3.5-lightning-30b-a3b, rpm: 12, max_concurrent: 4}
+  qwen:      {provider: nvidia, id: qwen/qwen4-35b-a3b, rpm: 12, max_concurrent: 4}
+  # Spare, not in the current plan.
+  minimax:   {provider: nvidia, id: minimaxai/minimax-m3.1-flash, rpm: 12, max_concurrent: 4}
+  # Claude agents (the first four) and the large judge (opus-5.6), all at low effort.
+  # They reject temperature and top_p, so they run at the default setting.
+  opus-5:
+    provider: anthropic
+    id: claude-opus-5
+    rpm: 150
+    max_concurrent: 6
+    omit: [temperature, top_p]
+    extra_body: {max_tokens: 8000, output_config: {effort: low}}
+    price: {input: 5, output: 25, cache_read: 0.5, cache_write: 6.25}
+  sonnet-5:
+    provider: anthropic
+    id: claude-sonnet-5
+    rpm: 150
+    max_concurrent: 6
+    omit: [temperature, top_p]
+    extra_body: {max_tokens: 8000, output_config: {effort: low}}
+    price: {input: 2, output: 10, cache_read: 0.2, cache_write: 2.5}
+  sonnet-5.6:
+    provider: anthropic
+    id: claude-sonnet-5-6
+    rpm: 150
+    max_concurrent: 6
+    omit: [temperature, top_p]
+    extra_body: {max_tokens: 8000, output_config: {effort: low}}
+    price: {input: 2, output: 10, cache_read: 0.1, cache_write: 2.5}
+  haiku-5.5:
+    provider: anthropic
+    id: claude-haiku-5-5
+    rpm: 150
+    max_concurrent: 6
+    omit: [temperature, top_p]
+    extra_body: {max_tokens: 8000, output_config: {effort: low}}
+    price: {input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125}  # prompts up to 100K tokens
+  opus-5.6:
+    provider: anthropic
+    id: claude-opus-5-6
+    rpm: 150
+    max_concurrent: 6
+    omit: [temperature, top_p]
+    extra_body: {max_tokens: 8000, output_config: {effort: low}}
+    price: {input: 4, output: 20, cache_read: 0.2, cache_write: 5}  # full price; batch pays half
+    batch: true  # half price, but a grading run takes minutes to hours
+  # Fallbacks on OpenRouter's free tier.
+  or-lightning: {provider: openrouter, id: "nvidia/nemotron-3.5-lightning:free", rpm: 18, max_concurrent: 4}
+  or-gemma:     {provider: openrouter, id: "google/gemma-4-31b-it:free", rpm: 18, max_concurrent: 4}
+
+retry:
+  max_attempts: 8        # tries per request, all causes together
+  timeout_s: 600         # one try
+  cooldown_s: 30         # pause after a 429 without Retry-After; doubles each time
+  max_cooldown_s: 600
+  open_after: 5          # 429s in a row before the gateway stops calling a model
+  open_for_s: 900        # how long it then leaves that model alone
