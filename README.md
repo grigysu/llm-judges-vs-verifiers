@@ -50,6 +50,13 @@ uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajec
 Modes: `pointwise`, `rubric`, `pairwise`, `final_state`. Verdicts go to `data/judgments/<mode>__<judge>.jsonl`.
 If some calls fail, run the same command again; finished ones come from the cache.
 
+- For the bias tests, `judge edit` makes 300 copies of 100 runs with a changed final message. Grade them into their own folder:
+
+```
+uv run python -m judge edit --trajectories "data/trajectories/main/*.jsonl"
+uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajectories "data/trajectories/edited/*.jsonl" --out data/judgments/edited
+```
+
 - The judges' instructions are locked (`judge/frozen.json`). If anything in `judge/` changes what a judge sees, the command refuses to run.
 - Runs with a disputed expected answer (`data/disputed.csv`, from `collect/disputed.py`) are graded too, but their agreement is shown separately and they are never paired.
 - A reply that cannot be read is asked for once more, then recorded as `valid: false`.

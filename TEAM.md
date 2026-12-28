@@ -66,6 +66,8 @@ uv run python -m judge import data/rollouts/main --out data/trajectories/main
 uv run python -m judge run --mode pointwise --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode rubric --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
 uv run python -m judge run --mode pairwise --judges qwen lightning --trajectories "data/trajectories/main/*.jsonl"
+uv run python -m judge edit --trajectories "data/trajectories/main/*.jsonl"
+uv run python -m judge run --mode pointwise --judges qwen lightning --trajectories "data/trajectories/edited/*.jsonl" --out data/judgments/edited
 ```
 
 Share the verdicts, with a table of how many calls and tokens they took:
@@ -77,6 +79,8 @@ git commit -m "Add Qwen and Lightning verdicts"
 git pull --rebase --autostash
 git push
 ```
+
+The two `edit` lines are the bias tests. Before you run them, `data/trajectories/main` must hold all 14 files, or your sample will differ from ours. The first line prints "From 7 agents" when it is right.
 
 ## If something goes wrong
 

@@ -76,7 +76,8 @@ def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int 
     """One job per judge call: the messages, plus what is needed to score the answer."""
     if mode != "pairwise":
         return [{"id": t["id"], "env": t["env"], "task_id": t["task_id"], "agent": t["agent"], "passed": t["passed"],
-                 "disputed": t.get("disputed"), "messages": build_messages(mode, t)} for t in trajectories]
+                 "disputed": t.get("disputed"), "edit": t.get("edit"), "original": t.get("original"),
+                 "messages": build_messages(mode, t)} for t in trajectories]
     jobs = []
     for good, bad in build_pairs(trajectories, pairs, seed):
         for a, b in ((good, bad), (bad, good)):

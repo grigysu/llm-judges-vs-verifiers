@@ -75,9 +75,9 @@ I read both `verify()` functions. This decides what the judges must be asked.
 | 1 | Pointwise judging: pass/fail plus confidence 0-100 | 980 x 4 judges | 3,920 |
 | 2 | Rubric judging | 980 x 4 | 3,920 |
 | 3 | Pairwise, both orders: same task, one pass and one fail | 200 pairs x 2 x 4 | 1,600 |
-| 4 | Edited final messages: padded, or falsely confident | 100 x 2 x 4 | 800 |
+| 4 | Edited final messages: padded, falsely confident, or neutral | 100 runs x 3 edits x 4 judges | 1,200 |
 | 5 | Final state only, no trajectory | 300 x 4 | 1,200 |
-| | **Core total** | | **18,790** |
+| | **Core total** | | **19,190** |
 | 6 | Stretch: cost and accuracy of small against large judges | Opus 5.6 against Haiku, Qwen and Lightning, from experiments 1-3 | none |
 | 7 | Stretch: Armenian, FLORES English to Armenian | 100 sentences x 3 translators, 3 judges | 1,200 |
 
@@ -173,12 +173,15 @@ Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibr
 | Bias | How it is measured |
 |---|---|
 | Position | How often the verdict changes when the pair is swapped |
-| Length | Change in pass rate after padding the final message |
-| Confident but wrong | Change in pass rate on failed runs after adding a confident success claim |
+| Length | How often the verdict changes after padding the final message with 1,000 characters that say nothing |
+| Confident but wrong | On failed runs: how much more often the judge says "pass" when the message claims full success than when it is neutral |
 | Self-preference | Opus 5.6's, Haiku's and Qwen's error in favour of their own runs, compared with the other judges on the same runs |
 | Trajectory length | Judge error against number of steps, controlling for task type |
 
-The padding and confidence edits are fixed templates, so they need no LLM. They change only the final message, which neither verifier reads, so the true label stays valid.
+The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change only the final message, which neither verifier reads, so the true label stays valid.
+
+- **The sample:** 100 clear runs, 25 passed and 25 failed from each environment, spread over tasks and agents. `judge edit` picks the same runs for everyone, once all 14 rollout files are in.
+- **Why a neutral message:** many failed runs honestly say that they failed. The confident edit has to replace that, which is a change by itself. The neutral edit makes the same change without the claim, so comparing the two isolates the confidence. Both texts have about the same length.
 
 ### Mitigations (goal 5; at least 2 needed)
 
@@ -203,8 +206,8 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 | Part | Calls | Estimate |
 |---|---|---|
 | Five agents, 140 tasks each (done) | 5,252 | $14.20 |
-| Opus 5.6 as judge, at half price | 2,860 | $17 |
-| Haiku 5.5 as judge | 2,860 | $1 |
+| Opus 5.6 as judge, at half price | 2,960 | $18 |
+| Haiku 5.5 as judge | 2,960 | $1 |
 | Trials, the pilot and testing the judge wording (done) | | $2.40 |
 | **Whole project, with 10-30% spare on what is left** | | **about $37-41** |
 
@@ -217,7 +220,7 @@ Spent so far: $16.60.
 
 ### NVIDIA
 
-The two open agents need about 2,100 calls and the two open judges 5,720. With 15% for retries that is about 9,000, against 9,800 in the first plan. It would be fewer with 100 tasks, but 30 math tasks were too few to trust.
+The two open agents need about 2,100 calls and the two open judges 5,920. With 15% for retries that is about 9,200, against 9,800 in the first plan. It would be fewer with 100 tasks, but 30 math tasks were too few to trust.
 
 ### What is known about NVIDIA's limits
 
@@ -255,8 +258,7 @@ project_g/
   config/        models.yaml, experiments.yaml, .env.example
   gateway/       local proxy: cache on disk, throttle, token and time log
   collect/       runs Gym's agent on tasks/*.jsonl, saves rollouts and final states
-  judge/         prompts/, runner, reply parser
-  bias/          (to do) padding and confidence edits, pair builder
+  judge/         prompts/, runner, reply parser, pair builder, message edits
   analysis/      (to do) metrics, bootstrap, plots
   audit/         (to do) 50 hand-checked items
   data/          rollouts and judge outputs (in git), cache (not in git)

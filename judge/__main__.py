@@ -8,10 +8,12 @@ import argparse
 import asyncio
 import glob
 import sys
+from collections import Counter
 from pathlib import Path
 
 import httpx
 
+from .edits import EDITS, choose, edit
 from .runner import MODES, build_jobs, frozen_problem, is_right, run_judge
 from .trajectories import load_gym, read_disputed, read_jsonl, write_jsonl
 
@@ -20,12 +22,28 @@ def agreement(rows: list[dict]) -> str:
     return f"{sum(map(is_right, rows))} of {len(rows)} ({sum(map(is_right, rows)) / len(rows):.1%})" if rows else "none"
 
 
+def read_all(patterns: list[str]) -> list[dict]:
+    return [t for pattern in patterns for path in sorted(glob.glob(pattern)) for t in read_jsonl(path)]
+
+
+def make_edits(args) -> int:
+    runs = choose(read_all(args.trajectories))
+    if not runs:
+        print("No trajectories found.", file=sys.stderr)
+        return 2
+    for kind in EDITS:
+        write_jsonl(args.out / f"{kind}.jsonl", [edit(t, kind) for t in runs])
+    agents = Counter(t["agent"] for t in runs)
+    print(f"{len(runs)} runs x {len(EDITS)} edits, {sum(t['passed'] for t in runs)} of the runs passed. "
+          f"From {len(agents)} agents: " + ", ".join(f"{a} {n}" for a, n in sorted(agents.items())))
+    return 0
+
+
 async def grade(args) -> int:
     if problem := frozen_problem():
         print(problem, file=sys.stderr)
         return 2
-    paths = [p for pattern in args.trajectories for p in sorted(glob.glob(pattern))]
-    trajectories = [t for p in paths for t in read_jsonl(p)]
+    trajectories = read_all(args.trajectories)
     if not trajectories:
         print("No trajectories found.", file=sys.stderr)
         return 2
@@ -42,6 +60,11 @@ async def grade(args) -> int:
               f"{len(errors)} not answered; agrees with the verifier on {agreement(clear)}")
         if disputed:
             print(f"  disputed answers, kept apart: agrees on {agreement(disputed)}")
+        for kind in sorted({r["edit"] for r in valid if r.get("edit")}):
+            said = {passed: [r["verdict"] == "pass" for r in valid if r["edit"] == kind and r["passed"] == passed]
+                    for passed in (False, True)}
+            print(f"  {kind}: says pass on {sum(said[False])} of {len(said[False])} failed runs "
+                  f"and {sum(said[True])} of {len(said[True])} passed runs")
         if errors:
             print(f"  first problem: {errors[0]}")
         return len(errors)
@@ -62,6 +85,10 @@ def main() -> int:
     imp.add_argument("rollouts", type=Path)
     imp.add_argument("--out", type=Path, required=True)
     imp.add_argument("--disputed", type=Path, default=Path("data/disputed.csv"), help="from collect/disputed.py")
+
+    edits = commands.add_parser("edit", help="make the edited final messages for the bias tests")
+    edits.add_argument("--trajectories", nargs="+", required=True)
+    edits.add_argument("--out", type=Path, default=Path("data/trajectories/edited"))
 
     run = commands.add_parser("run", help="ask the judges")
     run.add_argument("--mode", choices=MODES, required=True)
@@ -84,6 +111,8 @@ def main() -> int:
         if not paths:
             print(f"No <env>__<agent>.jsonl files in {args.rollouts}", file=sys.stderr)
         return 0 if paths else 2
+    if args.command == "edit":
+        return make_edits(args)
     return asyncio.run(grade(args))
 
 

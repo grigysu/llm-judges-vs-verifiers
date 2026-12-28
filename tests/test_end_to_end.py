@@ -68,6 +68,11 @@ def test_full_path_then_offline_rerun(tmp_path):
         output = run(*judge, tmp_path / "first")
         assert output.count("5 valid, 0 unreadable, 0 not answered; agrees with the verifier on 4 of 5 (80.0%)") == 2
         assert httpx.get(f"http://127.0.0.1:{fake_port}/seen").json()["count"] == 10
+        assert "5 runs x 3 edits, 4 of the runs passed" in run(
+            "judge", "edit", "--trajectories", runs, "--out", tmp_path / "edited")
+        edited = [tmp_path / "edited" / "*.jsonl" if a == runs else a for a in judge]
+        output = run(*edited, tmp_path / "third")
+        assert output.count("confident: says pass on 1 of 1 failed runs and 4 of 4 passed runs") == 2
 
         for p in processes:  # stop both; the rerun must work with no provider at all
             p.terminate()
