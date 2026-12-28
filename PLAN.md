@@ -120,6 +120,21 @@ Failures look genuine: missed or skipped customers, a wrong step in a long sum, 
 - Opus's one miss in each mode was the same run: it failed an agent that skipped a double negation, although every required value came out of the tools. Say in the math prompt whether a shortcut counts, before freezing it.
 - All 268 judge replies were readable.
 
+### Main runs so far (2026-12-28)
+
+The four Claude agents finished all 140 tasks: 560 runs, none cut off or missing. 426 passed (76%).
+
+| Agent | Workplace | Math |
+|---|---|---|
+| Opus 5 | 56 of 70 | 53 of 70 |
+| Sonnet 5 | 58 of 70 | 56 of 70 |
+| Sonnet 5.6 | 56 of 70 | 58 of 70 |
+| Haiku 5.5 | 58 of 70 | 31 of 70 |
+
+**A problem in the expected answers.** No Claude agent passed workplace tasks 44, 148, 218, 266, 492 and 501. All six ask about "overdue" project tasks. The expected answer also counts tasks due today as overdue, while every agent counted only tasks due before today. Nothing in the task explains this rule, so a good judge would pass these runs and be marked wrong. They are 24 of the 52 failed workplace runs. Proposal: report these six tasks separately and leave them out of the main results. Decide before the judge prompts are frozen.
+
+One math task, 3733, also defeated all four agents; look at it in the hand check.
+
 ### Agreement (goal 3)
 Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibration error. Gym's docs say hosted providers don't expose log-probabilities, so confidence is the number the judge states.
 
@@ -156,11 +171,13 @@ The padding and confidence edits are fixed templates, so they need no LLM. They 
 
 | Part | Calls | Estimate |
 |---|---|---|
-| Four agents, 140 tasks each | 4,200 | $11 |
+| Four agents, 140 tasks each (done) | 4,163 | $9.96 |
 | Opus 5.6 as judge, at half price | 2,580 | $15-16 |
 | Haiku 5.5 as judge | 2,580 | $1 |
-| Spent so far on trials and the pilot | | $2.74 |
-| **Whole project, with 10-30% spare** | | **$33-39** |
+| Trials and the pilot (done) | | $2.24 |
+| **Whole project, with 10-30% spare on what is left** | | **about $31-34** |
+
+Spent so far: $12.20.
 
 - These are measured prices from the pilot, adjusted for the longer runs in the main set.
 - Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $16 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.
@@ -226,7 +243,7 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
    - the gateway holds a steady rate without repeated 429 errors;
    - the measured Claude price keeps the whole run under $50.
 3. **Freeze** model IDs, prompts, task list and package versions. Write the proposal from this file.
-4. **Collect** the 840 trajectories, then hand-check 50.
+4. **Collect** the 840 trajectories, then hand-check 50. The 560 Claude runs are done; Qwen and Bolt are still to do.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.
 7. **Report and demo:** a small viewer showing a trajectory, the verifier label and each judge's verdict.
