@@ -62,6 +62,20 @@ uv run python -m judge run --mode pointwise --judges opus-5.6 haiku-5.5 --trajec
 - A reply that cannot be read is asked for once more, then recorded as `valid: false`.
 - `final_state` shows the judge only what the run left behind. The collector saves that with each rollout, because NeMo Gym does not.
 
+## Results
+
+```
+uv run python -m analysis               # the main run, into results/main
+uv run python -m analysis --set pilot   # the pilot, into results/pilot
+```
+
+It reads the saved verdicts, calls no model and takes a few seconds. It writes `results.md` (tables with short explanations), `numbers.csv` (every number) and the charts as PNG files. Parts whose verdicts are still missing say so, so it can be run at any time.
+
+- Intervals come from drawing whole tasks 10,000 times, with a correction for few tasks. In a simulation they held the true value 95-96% of the time with 140 tasks and 90% with 10. Below 10 tasks there is no interval.
+- It stops if verdicts and runs do not belong together: unknown runs, another result than when they were graded, or a run graded twice.
+- `tests/planted.py` invents a full experiment with known biases. The tests check that each one is found, and only where it was put.
+- `results/pilot` shows that the code works. It has only 3 failed runs, and its verdicts were given before the judges' instructions were locked.
+
 ## Claude models
 
 `opus-5`, `opus-5.6`, `sonnet-5`, `sonnet-5.6` and `haiku-5.5` are agents. `opus-5.6` is also the large judge, and `haiku-5.5` the small one. All run at low effort through Anthropic's own API.

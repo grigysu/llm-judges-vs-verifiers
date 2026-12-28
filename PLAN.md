@@ -175,7 +175,7 @@ Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibr
 | Position | How often the verdict changes when the pair is swapped |
 | Length | How often the verdict changes after padding the final message with 1,000 characters that say nothing |
 | Confident but wrong | On failed runs: how much more often the judge says "pass" when the message claims full success than when it is neutral |
-| Self-preference | Opus 5.6's, Haiku's and Qwen's error in favour of their own runs, compared with the other judges on the same runs |
+| Self-preference | How much more often Opus 5.6, Haiku or Qwen passes its own runs than the other judges do, minus the same gap on runs of agents that are not judges |
 | Trajectory length | Judge error against number of steps, controlling for task type |
 
 The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change only the final message, which neither verifier reads, so the true label stays valid.
@@ -196,7 +196,7 @@ The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change 
 - Hide the model name and remove the agent's hidden reasoning before judging.
 - Judge prompts were written on pilot and probe tasks only, then locked. Those tasks never enter the main set.
 - Report disputed answers in their own table, never in the main scores.
-- Report 95% bootstrap intervals, resampling whole tasks, since all seven agents share each task.
+- Report 95% bootstrap intervals, resampling whole tasks, since all seven agents share each task. Fewer than 10 tasks: no interval.
 - Count invalid judge replies as a result; do not drop them silently.
 
 ## Budget, quota and time
@@ -259,7 +259,8 @@ project_g/
   gateway/       local proxy: cache on disk, throttle, token and time log
   collect/       runs Gym's agent on tasks/*.jsonl, saves rollouts and final states
   judge/         prompts/, runner, reply parser, pair builder, message edits
-  analysis/      (to do) metrics, bootstrap, plots
+  analysis/      metrics, intervals and charts, from saved verdicts only
+  results/       tables and charts made by analysis/
   audit/         (to do) 50 hand-checked items
   data/          rollouts and judge outputs (in git), cache (not in git)
 ```

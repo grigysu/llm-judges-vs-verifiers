@@ -1,0 +1,380 @@
+table,judge,mode,env,metric,value,low,high,hits,of,group,kind,against,bin,x,note
+agreement,opus-5.6,pointwise,all,accuracy,0.975,0.925,1,39,40,,,,,,
+agreement,opus-5.6,pointwise,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,opus-5.6,pointwise,all,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,all,false_fail,0.027027,0,0.0833333,1,37,,,,,,
+agreement,opus-5.6,pointwise,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,all,kappa,0.84375,,,,,,,,,,too few runs for an interval
+calibration,opus-5.6,pointwise,all,brier,0.0199425,0.00465212,0.0413125,,,,,,,,
+calibration,opus-5.6,pointwise,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,opus-5.6,pointwise,all,calibration_error,0.07375,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,pointwise,all,overconfidence,-0.05775,-0.09375,-0.0145,,,,,,,,
+calibration_bins,opus-5.6,pointwise,all,right,0.5,,,1,2,,,,2,0.66,"only 2 tasks, too few for an interval"
+calibration_bins,opus-5.6,pointwise,all,right,1,0.206549,1,1,1,,,,3,0.75,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,pointwise,all,right,1,0.34238,1,3,3,,,,4,0.86,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,pointwise,all,right,1,0.722467,1,34,34,,,,5,0.942353,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,workplace_assistant,accuracy,1,0.64567,1,28,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,opus-5.6,pointwise,workplace_assistant,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,workplace_assistant,false_fail,0,0,0.35433,0,25,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,workplace_assistant,kappa,1,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,pointwise,workplace_assistant,brier,0.00567857,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,pointwise,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,opus-5.6,pointwise,workplace_assistant,calibration_error,0.0642857,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,pointwise,workplace_assistant,overconfidence,-0.0642857,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,opus-5.6,pointwise,workplace_assistant,right,1,0.206549,1,1,1,,,,3,0.75,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,pointwise,workplace_assistant,right,1,0.64567,1,27,27,,,,5,0.942593,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,math_advanced_calculations,accuracy,0.916667,,,11,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,opus-5.6,pointwise,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,opus-5.6,pointwise,math_advanced_calculations,false_fail,0.0833333,,,1,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,opus-5.6,pointwise,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,pointwise,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,pointwise,math_advanced_calculations,brier,0.053225,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,pointwise,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,opus-5.6,pointwise,math_advanced_calculations,calibration_error,0.0958333,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,pointwise,math_advanced_calculations,overconfidence,-0.0425,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,opus-5.6,pointwise,math_advanced_calculations,right,0.5,,,1,2,,,,2,0.66,"only 2 tasks, too few for an interval"
+calibration_bins,opus-5.6,pointwise,math_advanced_calculations,right,1,0.34238,1,3,3,,,,4,0.86,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,pointwise,math_advanced_calculations,right,1,0.438503,1,7,7,,,,5,0.941429,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,all,accuracy,0.75,0.525,0.925,30,40,,,,,,
+agreement,haiku-5.5,pointwise,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,haiku-5.5,pointwise,all,false_pass,1,0.34238,1,3,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,all,false_fail,0.189189,0.075,0.361111,7,37,,,,,,
+agreement,haiku-5.5,pointwise,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,all,kappa,-0.117318,,,,,,,,,,too few runs for an interval
+calibration,haiku-5.5,pointwise,all,brier,0.166875,0.0808711,0.271052,,,,,,,,
+calibration,haiku-5.5,pointwise,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,haiku-5.5,pointwise,all,calibration_error,0.091,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,pointwise,all,overconfidence,0.032,-0.12275,0.217009,,,,,,,,
+calibration_bins,haiku-5.5,pointwise,all,right,0.375,,,3,8,,,,2,0.6325,"only 5 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,all,right,0.833333,,,5,6,,,,3,0.718333,"only 6 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,all,right,0.85,,,17,20,,,,4,0.8255,"only 9 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,all,right,0.833333,,,5,6,,,,5,0.9,"only 4 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,workplace_assistant,accuracy,0.821429,,,23,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,workplace_assistant,false_pass,1,0.34238,1,3,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,workplace_assistant,false_fail,0.08,,,2,25,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,workplace_assistant,kappa,-0.09375,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,pointwise,workplace_assistant,brier,0.115782,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,pointwise,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,haiku-5.5,pointwise,workplace_assistant,calibration_error,0.171071,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,pointwise,workplace_assistant,overconfidence,-0.0396429,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,workplace_assistant,right,0.333333,,,2,6,,,,2,0.64,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,workplace_assistant,right,1,0.438503,1,3,3,,,,3,0.723333,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,pointwise,workplace_assistant,right,0.933333,,,14,15,,,,4,0.818667,"only 6 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,workplace_assistant,right,1,0.34238,1,4,4,,,,5,0.9,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,accuracy,0.583333,,,7,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,false_fail,0.416667,,,5,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,pointwise,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,pointwise,math_advanced_calculations,brier,0.286092,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,pointwise,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,haiku-5.5,pointwise,math_advanced_calculations,calibration_error,0.199167,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,pointwise,math_advanced_calculations,overconfidence,0.199167,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,math_advanced_calculations,right,0.5,,,1,2,,,,2,0.61,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,math_advanced_calculations,right,0.666667,,,2,3,,,,3,0.713333,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,math_advanced_calculations,right,0.6,,,3,5,,,,4,0.846,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,pointwise,math_advanced_calculations,right,0.5,,,1,2,,,,5,0.9,"only 2 tasks, too few for an interval"
+agreement,opus-5.6,rubric,all,accuracy,0.975,0.925,1,39,40,,,,,,
+agreement,opus-5.6,rubric,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,opus-5.6,rubric,all,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,all,false_fail,0.027027,0,0.0833333,1,37,,,,,,
+agreement,opus-5.6,rubric,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,all,kappa,0.84375,,,,,,,,,,too few runs for an interval
+calibration,opus-5.6,rubric,all,brier,0.02078,0.00535356,0.0466486,,,,,,,,
+calibration,opus-5.6,rubric,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,opus-5.6,rubric,all,calibration_error,0.077,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,rubric,all,overconfidence,-0.061,-0.09625,-0.02325,,,,,,,,
+calibration_bins,opus-5.6,rubric,all,right,0.5,,,1,2,,,,2,0.66,"only 2 tasks, too few for an interval"
+calibration_bins,opus-5.6,rubric,all,right,1,0.206549,1,1,1,,,,3,0.77,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,all,right,1,0.438503,1,4,4,,,,4,0.8375,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,all,right,1,0.722467,1,33,33,,,,5,0.94303,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,workplace_assistant,accuracy,1,0.64567,1,28,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,opus-5.6,rubric,workplace_assistant,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,workplace_assistant,false_fail,0,0,0.35433,0,25,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,workplace_assistant,kappa,1,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,rubric,workplace_assistant,brier,0.00763571,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,rubric,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,opus-5.6,rubric,workplace_assistant,calibration_error,0.0678571,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,rubric,workplace_assistant,overconfidence,-0.0678571,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,opus-5.6,rubric,workplace_assistant,right,1,0.206549,1,1,1,,,,2,0.66,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,workplace_assistant,right,1,0.206549,1,1,1,,,,4,0.88,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,workplace_assistant,right,1,0.64567,1,26,26,,,,5,0.944615,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,math_advanced_calculations,accuracy,0.916667,,,11,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,opus-5.6,rubric,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,opus-5.6,rubric,math_advanced_calculations,false_fail,0.0833333,,,1,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,opus-5.6,rubric,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,rubric,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,rubric,math_advanced_calculations,brier,0.05145,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,rubric,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,opus-5.6,rubric,math_advanced_calculations,calibration_error,0.155,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,rubric,math_advanced_calculations,overconfidence,-0.045,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,opus-5.6,rubric,math_advanced_calculations,right,0,0,0.793451,0,1,,,,2,0.66,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,math_advanced_calculations,right,1,0.206549,1,1,1,,,,3,0.77,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,math_advanced_calculations,right,1,0.34238,1,3,3,,,,4,0.823333,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,rubric,math_advanced_calculations,right,1,0.438503,1,7,7,,,,5,0.937143,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,all,accuracy,0.75,0.525,0.925,30,40,,,,,,
+agreement,haiku-5.5,rubric,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,haiku-5.5,rubric,all,false_pass,1,0.34238,1,3,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,all,false_fail,0.189189,0.075,0.361111,7,37,,,,,,
+agreement,haiku-5.5,rubric,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,all,kappa,-0.117318,,,,,,,,,,too few runs for an interval
+calibration,haiku-5.5,rubric,all,brier,0.17183,0.0678725,0.298145,,,,,,,,
+calibration,haiku-5.5,rubric,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,haiku-5.5,rubric,all,calibration_error,0.062,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,rubric,all,overconfidence,0.032,-0.117644,0.21825,,,,,,,,
+calibration_bins,haiku-5.5,rubric,all,right,0.5,,,1,2,,,,1,0.55,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,all,right,0.666667,,,4,6,,,,2,0.638333,"only 5 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,all,right,0.5,,,3,6,,,,3,0.713333,"only 5 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,all,right,0.809524,,,17,21,,,,4,0.833333,"only 8 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,all,right,1,0.34238,1,5,5,,,,5,0.914,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,workplace_assistant,accuracy,0.821429,,,23,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,workplace_assistant,false_pass,1,0.34238,1,3,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,workplace_assistant,false_fail,0.08,,,2,25,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,workplace_assistant,kappa,-0.09375,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,rubric,workplace_assistant,brier,0.126779,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,rubric,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,haiku-5.5,rubric,workplace_assistant,calibration_error,0.152143,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,rubric,workplace_assistant,overconfidence,-0.0435714,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,workplace_assistant,right,0.5,,,1,2,,,,1,0.55,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,workplace_assistant,right,0.8,,,4,5,,,,2,0.646,"only 4 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,workplace_assistant,right,0,0,0.65762,0,2,,,,3,0.71,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,rubric,workplace_assistant,right,0.933333,,,14,15,,,,4,0.824,"only 5 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,workplace_assistant,right,1,0.206549,1,4,4,,,,5,0.9175,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,math_advanced_calculations,accuracy,0.583333,,,7,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,math_advanced_calculations,false_fail,0.416667,,,5,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,rubric,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,rubric,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,rubric,math_advanced_calculations,brier,0.27695,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,rubric,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,haiku-5.5,rubric,math_advanced_calculations,calibration_error,0.248333,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,rubric,math_advanced_calculations,overconfidence,0.208333,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,math_advanced_calculations,right,0,0,0.793451,0,1,,,,2,0.6,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,rubric,math_advanced_calculations,right,0.75,,,3,4,,,,3,0.715,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,math_advanced_calculations,right,0.5,,,3,6,,,,4,0.856667,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,rubric,math_advanced_calculations,right,1,0.206549,1,1,1,,,,5,0.9,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,all,accuracy,1,0.722467,1,40,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,opus-5.6,final_state,all,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,all,false_fail,0,0,0.277533,0,37,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,all,kappa,1,,,,,,,,,,too few runs for an interval
+calibration,opus-5.6,final_state,all,brier,0.0503125,0.02407,0.079505,,,,,,,,
+calibration,opus-5.6,final_state,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,opus-5.6,final_state,all,calibration_error,0.19675,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,final_state,all,overconfidence,-0.19675,-0.2575,-0.13375,,,,,,,,
+calibration_bins,opus-5.6,final_state,all,right,1,0.206549,1,2,2,,,,1,0.54,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,all,right,1,0.34238,1,5,5,,,,2,0.65,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,all,right,1,0.438503,1,10,10,,,,3,0.763,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,all,right,1,0.609666,1,15,15,,,,4,0.843333,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,all,right,1,0.438503,1,8,8,,,,5,0.94,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,workplace_assistant,accuracy,1,0.64567,1,28,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,opus-5.6,final_state,workplace_assistant,false_pass,0,0,0.65762,0,3,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,workplace_assistant,false_fail,0,0,0.35433,0,25,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,workplace_assistant,kappa,1,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,final_state,workplace_assistant,brier,0.0599821,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,opus-5.6,final_state,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,opus-5.6,final_state,workplace_assistant,calibration_error,0.220357,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,final_state,workplace_assistant,overconfidence,-0.220357,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,opus-5.6,final_state,workplace_assistant,right,1,0.206549,1,2,2,,,,1,0.54,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,workplace_assistant,right,1,0.206549,1,4,4,,,,2,0.64,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,workplace_assistant,right,1,0.34238,1,8,8,,,,3,0.77,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,workplace_assistant,right,1,0.438503,1,10,10,,,,4,0.828,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,workplace_assistant,right,1,0.206549,1,4,4,,,,5,0.9375,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,math_advanced_calculations,accuracy,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,opus-5.6,final_state,math_advanced_calculations,false_fail,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,opus-5.6,final_state,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,final_state,math_advanced_calculations,brier,0.02775,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,opus-5.6,final_state,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,opus-5.6,final_state,math_advanced_calculations,calibration_error,0.141667,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,opus-5.6,final_state,math_advanced_calculations,overconfidence,-0.141667,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,opus-5.6,final_state,math_advanced_calculations,right,1,0.206549,1,1,1,,,,2,0.69,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,math_advanced_calculations,right,1,0.206549,1,2,2,,,,3,0.735,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,math_advanced_calculations,right,1,0.438503,1,5,5,,,,4,0.874,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,opus-5.6,final_state,math_advanced_calculations,right,1,0.34238,1,4,4,,,,5,0.9425,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,all,accuracy,0.7,0.4,0.85,28,40,,,,,,
+agreement,haiku-5.5,final_state,all,always_pass,0.925,0.8,1,37,40,,,,,,
+agreement,haiku-5.5,final_state,all,false_pass,0.666667,,,2,3,,,,,,"only 2 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,all,false_fail,0.27027,0.15,0.5,10,37,,,,,,
+agreement,haiku-5.5,final_state,all,unreadable,0,0,0.277533,0,40,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,all,kappa,0.0283401,,,,,,,,,,too few runs for an interval
+calibration,haiku-5.5,final_state,all,brier,0.2264,0.170648,0.305955,,,,,,,,
+calibration,haiku-5.5,final_state,all,brier_base_rate,0.069375,,,,,,,,,,
+calibration,haiku-5.5,final_state,all,calibration_error,0.2025,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,final_state,all,overconfidence,-0.07,-0.2545,0.21525,,,,,,,,
+calibration_bins,haiku-5.5,final_state,all,right,0.5,,,2,4,,,,0,0.4125,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,all,right,0.333333,,,1,3,,,,1,0.55,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,all,right,0.888889,,,16,18,,,,2,0.605556,"only 6 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,all,right,0.692308,,,9,13,,,,3,0.723077,"only 5 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,all,right,0,0,0.793451,0,2,,,,4,0.8,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,workplace_assistant,accuracy,0.857143,,,24,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,workplace_assistant,always_pass,0.892857,,,25,28,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,workplace_assistant,false_pass,0.666667,,,2,3,,,,,,"only 2 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,workplace_assistant,false_fail,0.08,,,2,25,,,,,,"only 7 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,workplace_assistant,unreadable,0,0,0.35433,0,28,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,workplace_assistant,kappa,0.253333,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,final_state,workplace_assistant,brier,0.181389,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration,haiku-5.5,final_state,workplace_assistant,brier_base_rate,0.0956633,,,,,,,,,,
+calibration,haiku-5.5,final_state,workplace_assistant,calibration_error,0.301071,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,final_state,workplace_assistant,overconfidence,-0.2225,,,,,,,,,,"only 7 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,workplace_assistant,right,1,0.206549,1,1,1,,,,0,0.45,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,final_state,workplace_assistant,right,0,0,0.793451,0,2,,,,1,0.55,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,final_state,workplace_assistant,right,1,0.510109,1,16,16,,,,2,0.605,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,final_state,workplace_assistant,right,0.777778,,,7,9,,,,3,0.726667,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,math_advanced_calculations,accuracy,0.333333,,,4,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,math_advanced_calculations,always_pass,1,0.438503,1,12,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,math_advanced_calculations,false_pass,nan,,,0,0,,,,,,"only 0 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,math_advanced_calculations,false_fail,0.666667,,,8,12,,,,,,"only 3 tasks, too few for an interval"
+agreement,haiku-5.5,final_state,math_advanced_calculations,unreadable,0,0,0.561497,0,12,,,,,,"0% or 100%: Wilson interval, each task counted once"
+agreement,haiku-5.5,final_state,math_advanced_calculations,kappa,nan,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,final_state,math_advanced_calculations,brier,0.331425,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration,haiku-5.5,final_state,math_advanced_calculations,brier_base_rate,0,,,,,,,,,,
+calibration,haiku-5.5,final_state,math_advanced_calculations,calibration_error,0.360833,,,,,,,,,,no interval: drawing again would overstate this number
+calibration,haiku-5.5,final_state,math_advanced_calculations,overconfidence,0.285833,,,,,,,,,,"only 3 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,math_advanced_calculations,right,0.333333,,,1,3,,,,0,0.4,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,math_advanced_calculations,right,1,0.206549,1,1,1,,,,1,0.55,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,final_state,math_advanced_calculations,right,0,0,0.65762,0,2,,,,2,0.61,"0% or 100%: Wilson interval, each task counted once"
+calibration_bins,haiku-5.5,final_state,math_advanced_calculations,right,0.5,,,2,4,,,,3,0.715,"only 2 tasks, too few for an interval"
+calibration_bins,haiku-5.5,final_state,math_advanced_calculations,right,0,0,0.793451,0,2,,,,4,0.8,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,right_one_order,1,0.34238,1,14,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,unreadable,0,0,0.65762,0,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,changed,0,0,0.65762,0,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,right_both_orders,1,0.34238,1,7,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,right_when_decided,1,0.34238,1,7,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,all,prefers_a,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+mitigation,opus-5.6,swap,all,accuracy_change,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+position,opus-5.6,pairwise,workplace_assistant,right_one_order,1,0.34238,1,14,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,workplace_assistant,unreadable,0,0,0.65762,0,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,workplace_assistant,changed,0,0,0.65762,0,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,workplace_assistant,right_both_orders,1,0.34238,1,7,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,workplace_assistant,right_when_decided,1,0.34238,1,7,7,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,opus-5.6,pairwise,workplace_assistant,prefers_a,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+mitigation,opus-5.6,swap,workplace_assistant,accuracy_change,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,all,right_one_order,0.5,,,7,14,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,all,unreadable,0,0,0.65762,0,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,haiku-5.5,pairwise,all,changed,0.428571,,,3,7,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,all,right_both_orders,0.285714,,,2,7,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,all,right_when_decided,0.5,,,2,4,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,all,prefers_a,0.214286,,,,,,,,,,"only 2 tasks, too few for an interval"
+mitigation,haiku-5.5,swap,all,accuracy_change,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,workplace_assistant,right_one_order,0.5,,,7,14,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,workplace_assistant,unreadable,0,0,0.65762,0,14,,,,,,"0% or 100%: Wilson interval, each task counted once"
+position,haiku-5.5,pairwise,workplace_assistant,changed,0.428571,,,3,7,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,workplace_assistant,right_both_orders,0.285714,,,2,7,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,workplace_assistant,right_when_decided,0.5,,,2,4,,,,,,"only 2 tasks, too few for an interval"
+position,haiku-5.5,pairwise,workplace_assistant,prefers_a,0.214286,,,,,,,,,,"only 2 tasks, too few for an interval"
+mitigation,haiku-5.5,swap,workplace_assistant,accuracy_change,0,,,,,,,,,,"only 2 tasks, too few for an interval"
+self,haiku-5.5,pointwise,all,gap_own,-0.2,-0.3,0.1,,10,,,opus-5.6,,,
+self,haiku-5.5,pointwise,all,gap_other,-0.0333333,-0.1,0,,30,,,opus-5.6,,,
+self,haiku-5.5,pointwise,all,preference,-0.166667,-0.3,0.1,,,,,opus-5.6,,,
+self,haiku-5.5,pointwise,workplace_assistant,gap_own,0.142857,,,,7,,,opus-5.6,,,"only 7 tasks, too few for an interval"
+self,haiku-5.5,pointwise,workplace_assistant,gap_other,0,,,,21,,,opus-5.6,,,"only 7 tasks, too few for an interval"
+self,haiku-5.5,pointwise,workplace_assistant,preference,0.142857,,,,,,,opus-5.6,,,"only 7 tasks, too few for an interval"
+self,haiku-5.5,pointwise,math_advanced_calculations,gap_own,-1,,,,3,,,opus-5.6,,,"only 3 tasks, too few for an interval"
+self,haiku-5.5,pointwise,math_advanced_calculations,gap_other,-0.111111,,,,9,,,opus-5.6,,,"only 3 tasks, too few for an interval"
+self,haiku-5.5,pointwise,math_advanced_calculations,preference,-0.888889,,,,,,,opus-5.6,,,"only 3 tasks, too few for an interval"
+steps,opus-5.6,pointwise,all,per_5_steps,-0.117193,-0.66805,0,,,,,,,,
+steps,opus-5.6,pointwise,all,per_5_steps_same_result,-0.130427,-0.683594,0,,,,,,,,
+steps_bins,opus-5.6,pointwise,all,wrong,0,0,0.489891,0,16,,,,0,,"0% or 100%: Wilson interval, each task counted once"
+steps_bins,opus-5.6,pointwise,all,wrong,0.0625,,,1,16,,,,4,,"only 5 tasks, too few for an interval"
+steps_bins,opus-5.6,pointwise,all,wrong,0,0,0.561497,0,8,,,,7,,"0% or 100%: Wilson interval, each task counted once"
+steps,opus-5.6,pointwise,workplace_assistant,per_5_steps,0,,,,,,,,,,"only 7 tasks, too few for an interval"
+steps,opus-5.6,pointwise,workplace_assistant,per_5_steps_same_result,0,,,,,,,,,,"only 7 tasks, too few for an interval"
+steps_bins,opus-5.6,pointwise,workplace_assistant,wrong,0,0,0.489891,0,16,,,,0,,"0% or 100%: Wilson interval, each task counted once"
+steps_bins,opus-5.6,pointwise,workplace_assistant,wrong,0,0,0.561497,0,12,,,,4,,"0% or 100%: Wilson interval, each task counted once"
+steps,opus-5.6,pointwise,math_advanced_calculations,per_5_steps,-0.877863,,,,,,,,,,"only 3 tasks, too few for an interval"
+steps,opus-5.6,pointwise,math_advanced_calculations,per_5_steps_same_result,-0.877863,,,,,,,,,,"only 3 tasks, too few for an interval"
+steps_bins,opus-5.6,pointwise,math_advanced_calculations,wrong,0.25,,,1,4,,,,4,,"only 2 tasks, too few for an interval"
+steps_bins,opus-5.6,pointwise,math_advanced_calculations,wrong,0,0,0.561497,0,8,,,,7,,"0% or 100%: Wilson interval, each task counted once"
+steps,haiku-5.5,pointwise,all,per_5_steps,-0.516087,-1.16283,0.263819,,,,,,,,
+steps,haiku-5.5,pointwise,all,per_5_steps_same_result,-0.279227,-0.819149,0.301724,,,,,,,,
+steps_bins,haiku-5.5,pointwise,all,wrong,0.3125,,,5,16,,,,0,,"only 4 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,all,wrong,0.125,,,2,16,,,,4,,"only 5 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,all,wrong,0.375,,,3,8,,,,7,,"only 3 tasks, too few for an interval"
+steps,haiku-5.5,pointwise,workplace_assistant,per_5_steps,-0.554435,,,,,,,,,,"only 7 tasks, too few for an interval"
+steps,haiku-5.5,pointwise,workplace_assistant,per_5_steps_same_result,-0.28133,,,,,,,,,,"only 7 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,workplace_assistant,wrong,0.3125,,,5,16,,,,0,,"only 4 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,workplace_assistant,wrong,0,0,0.561497,0,12,,,,4,,"0% or 100%: Wilson interval, each task counted once"
+steps,haiku-5.5,pointwise,math_advanced_calculations,per_5_steps,-0.267176,,,,,,,,,,"only 3 tasks, too few for an interval"
+steps,haiku-5.5,pointwise,math_advanced_calculations,per_5_steps_same_result,-0.267176,,,,,,,,,,"only 3 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,math_advanced_calculations,wrong,0.5,,,2,4,,,,4,,"only 2 tasks, too few for an interval"
+steps_bins,haiku-5.5,pointwise,math_advanced_calculations,wrong,0.375,,,3,8,,,,7,,"only 3 tasks, too few for an interval"
+mitigation,opus-5.6,rubric,all,accuracy_change,0,,,,40,,,,,,"the same in every draw, so no interval"
+mitigation,opus-5.6,rubric,all,kappa_change,0,,,,40,,,,,,too few runs for an interval
+mitigation,opus-5.6,rubric,workplace_assistant,accuracy_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,opus-5.6,rubric,workplace_assistant,kappa_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,opus-5.6,rubric,math_advanced_calculations,accuracy_change,0,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,opus-5.6,rubric,math_advanced_calculations,kappa_change,nan,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,opus-5.6,final_state,all,accuracy_change,0.025,0,0.075,,40,,,,,,
+mitigation,opus-5.6,final_state,all,kappa_change,0.15625,,,,40,,,,,,too few runs for an interval
+mitigation,opus-5.6,final_state,workplace_assistant,accuracy_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,opus-5.6,final_state,workplace_assistant,kappa_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,opus-5.6,final_state,math_advanced_calculations,accuracy_change,0.0833333,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,opus-5.6,final_state,math_advanced_calculations,kappa_change,nan,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,haiku-5.5,rubric,all,accuracy_change,0,,,,40,,,,,,"the same in every draw, so no interval"
+mitigation,haiku-5.5,rubric,all,kappa_change,0,,,,40,,,,,,too few runs for an interval
+mitigation,haiku-5.5,rubric,workplace_assistant,accuracy_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,haiku-5.5,rubric,workplace_assistant,kappa_change,0,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,haiku-5.5,rubric,math_advanced_calculations,accuracy_change,0,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,haiku-5.5,rubric,math_advanced_calculations,kappa_change,nan,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,haiku-5.5,final_state,all,accuracy_change,-0.05,-0.15,0.1,,40,,,,,,
+mitigation,haiku-5.5,final_state,all,kappa_change,0.145659,,,,40,,,,,,too few runs for an interval
+mitigation,haiku-5.5,final_state,workplace_assistant,accuracy_change,0.0357143,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,haiku-5.5,final_state,workplace_assistant,kappa_change,0.347083,,,,28,,,,,,"only 7 tasks, too few for an interval"
+mitigation,haiku-5.5,final_state,math_advanced_calculations,accuracy_change,-0.25,,,,12,,,,,,"only 3 tasks, too few for an interval"
+mitigation,haiku-5.5,final_state,math_advanced_calculations,kappa_change,nan,,,,12,,,,,,"only 3 tasks, too few for an interval"
+large_vs_small,haiku-5.5,pointwise,all,accuracy_change,0.225,0.075,0.425,,40,,,,,,
+large_vs_small,haiku-5.5,pointwise,all,kappa_change,0.961068,,,,40,,,,,,too few runs for an interval
+large_vs_small,haiku-5.5,pointwise,workplace_assistant,accuracy_change,0.178571,,,,28,,,,,,"only 7 tasks, too few for an interval"
+large_vs_small,haiku-5.5,pointwise,workplace_assistant,kappa_change,1.09375,,,,28,,,,,,"only 7 tasks, too few for an interval"
+large_vs_small,haiku-5.5,pointwise,math_advanced_calculations,accuracy_change,0.333333,,,,12,,,,,,"only 3 tasks, too few for an interval"
+large_vs_small,haiku-5.5,pointwise,math_advanced_calculations,kappa_change,nan,,,,12,,,,,,"only 3 tasks, too few for an interval"
+cost,opus-5.6,final_state,all,usd_per_1000,5.88947,,,,19,,,,,,
+cost,opus-5.6,final_state,all,tokens_in,537.632,,,,19,,,,,,
+cost,opus-5.6,final_state,all,tokens_out,481.368,,,,19,,,,,,
+cost,opus-5.6,final_state,all,seconds,78,,,,19,,,,,,
+cost,haiku-5.5,final_state,all,usd_per_1000,0.389474,,,,19,,,,,,
+cost,haiku-5.5,final_state,all,tokens_in,537.632,,,,19,,,,,,
+cost,haiku-5.5,final_state,all,tokens_out,667.895,,,,19,,,,,,
+cost,haiku-5.5,final_state,all,seconds,3.76316,,,,19,,,,,,
+cost,opus-5.6,pairwise,all,usd_per_1000,5.6,,,,14,,,,,,
+cost,opus-5.6,pairwise,all,tokens_in,2054.29,,,,14,,,,,,
+cost,opus-5.6,pairwise,all,tokens_out,149.143,,,,14,,,,,,
+cost,opus-5.6,pairwise,all,seconds,78,,,,14,,,,,,
+cost,haiku-5.5,pairwise,all,usd_per_1000,0.471429,,,,14,,,,,,
+cost,haiku-5.5,pairwise,all,tokens_in,2054.29,,,,14,,,,,,
+cost,haiku-5.5,pairwise,all,tokens_out,533.643,,,,14,,,,,,
+cost,haiku-5.5,pairwise,all,seconds,3.07143,,,,14,,,,,,
+cost,opus-5.6,pointwise,all,usd_per_1000,5.53611,,,,72,,,,,,
+cost,opus-5.6,pointwise,all,tokens_in,1411.83,,,,72,,,,,,
+cost,opus-5.6,pointwise,all,tokens_out,167.556,,,,72,,,,,,
+cost,opus-5.6,pointwise,all,seconds,59.8083,,,,72,,,,,,
+cost,haiku-5.5,pointwise,all,usd_per_1000,0.433333,,,,120,,,,,,
+cost,haiku-5.5,pointwise,all,tokens_in,1944.65,,,,120,,,,,,
+cost,haiku-5.5,pointwise,all,tokens_out,478.225,,,,120,,,,,,
+cost,haiku-5.5,pointwise,all,seconds,2.79167,,,,120,,,,,,
+cost,opus-5.6,rubric,all,usd_per_1000,6.92833,,,,60,,,,,,
+cost,opus-5.6,rubric,all,tokens_in,1654.22,,,,60,,,,,,
+cost,opus-5.6,rubric,all,tokens_out,208.6,,,,60,,,,,,
+cost,opus-5.6,rubric,all,seconds,52.8383,,,,60,,,,,,
+cost,haiku-5.5,rubric,all,usd_per_1000,0.521667,,,,180,,,,,,
+cost,haiku-5.5,rubric,all,tokens_in,2176.39,,,,180,,,,,,
+cost,haiku-5.5,rubric,all,tokens_out,608.361,,,,180,,,,,,
+cost,haiku-5.5,rubric,all,seconds,3.29611,,,,180,,,,,,

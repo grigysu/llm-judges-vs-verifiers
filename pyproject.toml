@@ -1,12 +1,14 @@
 [project]
 name = "project-g"
 version = "0.1.0"
-description = "Can LLM judges grade agents? Gateway and judge runner."
+description = "Can LLM judges grade agents? Gateway, judge runner and analysis."
 requires-python = ">=3.13"
 dependencies = [
     "anthropic==2.25.0",
     "fastapi==0.169.1",
     "httpx==0.29.0",
+    "matplotlib==3.11.2",
+    "numpy==2.6.0",
     "pyyaml==6.0.5",
     "uvicorn==0.58.0",
 ]
