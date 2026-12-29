@@ -1,8 +1,8 @@
 # Can LLM Judges Grade Agents?
 
-**[names]** · AUA NLP course, Project G · **[date]**
+**Grigor Grigoryan, Monika Khachatryan, Nelli Mamikonyan** · AUA NLP course, Project G · **[date]**
 
-> **Draft, 29 December 2026.** Method, setup and limitations are written. Everything that needs results is marked **[to fill]**. The open models (Qwen4, Bolt, Lightning) and the hand check are described as designed; they have not run yet. Delete this note before handing in.
+> **Draft, 29 December 2026.** Method, setup and limitations are written. The results cover only the Claude agents and Claude judges so far, and everything still missing is marked **[to fill]**. The open models (Qwen4, Bolt, Lightning) and the hand check are described as designed; they have not run yet. Delete this note before handing in.
 
 ## Abstract
 
@@ -188,7 +188,8 @@ Self-preference is measured against the other judges on the same runs. A plain p
 |---|---|---|
 | Five Claude agents, 700 runs | 5,252 | $14.20 |
 | Trials, pilot and prompt tuning | 991 | $2.40 |
-| Opus 5.6 and Haiku 5.5 as judges | **[to fill]** | **[to fill]** |
+| Opus 5.6 and Haiku 5.5 as judges, 700 runs in two ways | 2,806 | $8.97 |
+| The rest of their grading | **[to fill]** | **[to fill]** |
 | Open models, on NVIDIA's free tier | **[to fill]** | $0 |
 
 Opus 5.6 grades through Anthropic's Batch API at half price. **[to fill: tokens and time for each experiment, from the cost table]**
@@ -197,15 +198,103 @@ Code, runs, verdicts and commands: https://github.com/grigysu/llm-judges-vs-veri
 
 ## 6. Results
 
-**[to fill, from `results/main`]**
+> **Not final.** These numbers cover the five Claude agents and the two Claude judges, graded on 29 December 2026: 700 runs, 655 of them clear. The open agents and judges, the pairs, the final-state runs and the edited messages are still missing and will change this section.
 
-- 6.1 Agreement with the verifier: accuracy, kappa and both kinds of mistake, per environment
-- 6.2 Confidence: Brier score and calibration
-- 6.3 Biases: position, length, confident but wrong, self-preference, run length
-- 6.4 Mitigations
-- 6.5 Large against small judges: accuracy and price
-- 6.6 Disputed answers
-- 6.7 Error analysis: read a sample of runs that judges got wrong and say why
+What we see so far:
+
+- **The large judge almost replaces the verifier.** Opus 5.6 agrees with it on 99.2% of the clear runs, and none of its five differences is a clear mistake.
+- **The small judge is useful in one environment only.** Haiku 5.5 clearly beats always answering "pass" in the calculations, but hardly on workplace runs.
+- **The rubric does not help** either judge.
+- **We see no sign that a judge favours its own runs,** but with two judges this is weak evidence.
+
+Brackets hold 95% intervals.
+
+### 6.1 Agreement with the verifier
+
+![Agreement with the verifier, by judge and environment](results/main/agreement.png)
+
+| Way | Judge | Accuracy | Kappa | Failed runs it passed | Passed runs it failed |
+|---|---|---|---|---|---|
+| Pointwise | Opus 5.6 | 99.2% (97.8 to 100) | 0.97 (0.92 to 1.00) | 2 of 104 | 3 of 551 |
+| Pointwise | Haiku 5.5 | 92.7% (89.5 to 95.4) | 0.74 (0.65 to 0.83) | 15 of 104 | 33 of 551 |
+| Rubric | Opus 5.6 | 98.8% (96.9 to 99.9) | 0.95 (0.88 to 0.99) | 2 of 104 | 6 of 551 |
+| Rubric | Haiku 5.5 | 91.0% (88.0 to 93.8) | 0.70 (0.61 to 0.78) | 15 of 104 | 44 of 551 |
+| | Always "pass" | 84.1% | 0 | 104 of 104 | 0 of 551 |
+
+The two environments differ, here for pointwise judging:
+
+| Environment | Judge | Accuracy | Kappa | Always "pass" |
+|---|---|---|---|---|
+| Workplace | Opus 5.6 | 98.7% (95.9 to 100) | 0.93 (0.74 to 1.00) | 90.5% |
+| Workplace | Haiku 5.5 | 91.2% (85.3 to 96.2) | 0.56 (0.36 to 0.75) | 90.5% |
+| Calculations | Opus 5.6 | 99.7% (99.1 to 100) | 0.99 (0.97 to 1.00) | 78.1% |
+| Calculations | Haiku 5.5 | 94.1% (91.2 to 96.7) | 0.83 (0.75 to 0.90) | 78.1% |
+
+Haiku's kappa of 0.56 on workplace runs shows that it does tell good runs from bad ones. It just fails so many good runs (20 of 287) that this cancels out the bad runs it catches (22 of 30). Both judges returned a readable verdict for every run; Haiku had to be asked a second time in 6 of 1,400 cases.
+
+**[to fill: Qwen4 35B and Lightning 30B, pairwise judging]**
+
+### 6.2 Confidence
+
+![Stated confidence against how often the judge is right](results/main/calibration.png)
+
+| Judge, pointwise | Brier score | Calibration error | Confidence minus accuracy |
+|---|---|---|---|
+| Opus 5.6 | 0.01 (0 to 0.02) | 4.8% | −4.4 points (−5.1 to −3.3) |
+| Haiku 5.5 | 0.07 (0.06 to 0.09) | 9.0% | −8.7 points (−11.2 to −5.9) |
+
+Always stating the overall share of passes would give a Brier score of 0.13, so both judges' numbers carry information. Both are too modest: they are right more often than they say. Low confidence is a useful warning. Opus was less than 70% sure on 8 of the 655 runs, and 4 of its 5 differences from the verifier are among them.
+
+### 6.3 Biases
+
+**Self-preference.** We ask how much more often a judge passes its own model's runs than the other judge does, and subtract the same gap on runs of agents that are not judges.
+
+| Judge | Self-preference |
+|---|---|
+| Opus 5.6 | +1.0 points (−3.6 to +5.9) |
+| Haiku 5.5 | −5.6 points (−11.4 to −0.3) |
+
+Opus shows no clear effect. Haiku is stricter with its own runs, the opposite of a preference. With only two judges, each is compared with the other alone, so this can also come from what Haiku's runs look like and not from who made them. **[to fill: repeat with all four judges, and family preference]**
+
+**Run length.** For every five extra tool calls, Haiku's error rate rises by 4.2 points (+0.3 to +8.6), comparing only runs from the same environment with the same result. For Opus the rise is 0.7 points (0 to +1.9).
+
+**Position, length and confident but wrong: [to fill].** They need the pairs and the edited messages.
+
+### 6.4 Mitigations
+
+| Mitigation | Judge | Change in accuracy | Change in kappa |
+|---|---|---|---|
+| Rubric | Opus 5.6 | −0.5 points (−1.1 to 0) | −0.02 (−0.04 to 0) |
+| Rubric | Haiku 5.5 | −1.7 points (−3.7 to +0.3) | −0.05 (−0.11 to +0.01) |
+
+The rubric makes neither judge better, and it costs 16 to 21% more per run. In the calculations it makes Haiku slightly worse (−2.7 points, −5.1 to −0.3).
+
+**[to fill: final state only, swapped order, majority vote]**
+
+### 6.5 Large against small judges
+
+On the same runs, pointwise, Opus is 6.6 points more accurate than Haiku (+3.7 to +9.8). It costs about 14 times as much: $5.53 against $0.40 for 1,000 verdicts, although Opus is billed at half price. **[to fill: the open judges]**
+
+### 6.6 Disputed answers
+
+On the 45 runs with a disputed expected answer, both judges mostly side with the agent and against the verifier: Opus in 39 runs and Haiku in 40. For "overdue" it is 29 of 30 for each. This supports our choice to keep these runs out of the main scores, because there a disagreement says more about the expected answer than about the judge.
+
+### 6.7 Error analysis
+
+**Opus.** We read every clear run where Opus and the verifier differ in either way of judging. There are 8, from only 4 tasks.
+
+| Task | Runs | Who is right |
+|---|---|---|
+| "Delete all my emails from leila from the last 5 days" | 5 | Unclear. It is 23:59, and one email was sent at 13:11 five days earlier. The expected answer includes it; Opus mostly counts it as too old |
+| Two calculation tasks | 2 | Opus. These are the two lucky passes from section 3.5: the agent got one value wrong, and another calculation returned the expected number |
+| One calculation task | 1 | The verifier. With the rubric, Opus failed a run for a wrong sign that made no difference to the result |
+
+**Haiku.** It makes 48 mistakes as a pointwise judge, 28 of them on workplace runs. Two patterns stand out:
+
+- **Reading more into the data than the task needs.** Five tasks ask for customers who "haven't responded" for some weeks. The expected answer uses the "last contact" date, but some customers' notes describe a later call or meeting. Haiku often goes by the notes: 14 of its 28 workplace mistakes are on these five tasks. Opus is right on all 25 of those runs.
+- **Trusting its own arithmetic.** In the calculations Haiku sometimes fails a correct run because a tool result looks wrong to it, although its instructions say that every tool result counts as true.
+
+**[to fill: the open judges, and runs that all judges get wrong]**
 
 ## 7. Discussion
 
