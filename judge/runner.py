@@ -16,6 +16,7 @@ from .parse import parse_reply
 MODES = ("pointwise", "rubric", "pairwise", "final_state")
 PROMPTS = Path(__file__).parent / "prompts"
 MAX_TOKENS = 4096
+RECONNECT = (1, 3, 10, 30)  # seconds between tries when the connection to the gateway breaks
 FIX_REPLY = "That was not a valid reply. Answer again with only the JSON object described above."
 
 
@@ -116,6 +117,17 @@ def build_jobs(mode: str, trajectories: list[dict], pairs: int = 200, seed: int 
     return jobs
 
 
+async def _post(client: httpx.AsyncClient, url: str, body: dict) -> httpx.Response:
+    """Windows drops some connections when hundreds open at once, so try those again. This never
+    pays twice: the gateway joins a repeated request to the one still running, or to its saved reply."""
+    for wait in RECONNECT:
+        try:
+            return await client.post(url, json=body, timeout=None)  # the gateway decides how long to wait
+        except httpx.TransportError:
+            await asyncio.sleep(wait * random.uniform(0.5, 1.5))
+    return await client.post(url, json=body, timeout=None)
+
+
 async def ask(client: httpx.AsyncClient, base_url: str, judge: str, mode: str, job: dict) -> dict:
     """Ask once, and once more if the reply cannot be read."""
     row = {"judge": judge, "mode": mode, **{k: v for k, v in job.items() if k != "messages"},
@@ -124,11 +136,8 @@ async def ask(client: httpx.AsyncClient, base_url: str, judge: str, mode: str, j
     while row["asked"] < 2 and not row["valid"]:
         row["asked"] += 1
         try:
-            reply = await client.post(
-                f"{base_url}/r/judge-{mode}/0/v1/chat/completions",
-                json={"model": judge, "messages": messages, "temperature": 0, "max_tokens": MAX_TOKENS},
-                timeout=None,  # the gateway decides how long to wait
-            )
+            reply = await _post(client, f"{base_url}/r/judge-{mode}/0/v1/chat/completions",
+                                {"model": judge, "messages": messages, "temperature": 0, "max_tokens": MAX_TOKENS})
             data = reply.json()
         except (httpx.HTTPError, ValueError) as e:
             row["error"] = f"{type(e).__name__}: {e}"

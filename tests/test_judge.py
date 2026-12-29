@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 
 from judge.parse import parse_reply
@@ -144,6 +145,23 @@ async def test_unreadable_reply_is_asked_once_more_then_recorded():
     rig.fake.script["vendor/a"].extend([nonsense, nonsense])
     row, = await judge(rig, "pointwise", runs)
     assert not row["valid"] and row["asked"] == 2 and row["error"] is None and "verdict" not in row
+
+
+@pytest.mark.parametrize("breaks, answered", [(2, True), (99, False)])
+async def test_a_dropped_connection_is_tried_again(monkeypatch, breaks, answered):
+    monkeypatch.setattr(runner, "RECONNECT", (0, 0, 0))
+    tries = []
+
+    def gateway(request):
+        tries.append(request)
+        if len(tries) <= breaks:
+            raise httpx.ConnectError("connection reset")
+        return httpx.Response(200, json=completion("a", '{"reason": "r", "verdict": "pass", "confidence": 90}'))
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as client:
+        row, = await run_judge(client, "http://gateway", "a", "pointwise", build_jobs("pointwise", load("workplace_assistant")[:1]))
+    assert row["valid"] is answered and bool(row["error"]) is not answered
+    assert len(tries) == (3 if answered else 4)
 
 
 async def test_provider_failure_is_kept_apart_from_a_bad_reply():

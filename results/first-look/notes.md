@@ -1,5 +1,7 @@
 # First look at two judges (29 December 2026)
 
+> Replaced by [the results on all 700 Claude runs](../main/notes.md).
+
 Two judges graded the 280 main runs of the two most different agents: Claude Opus 5.6, which passed 90% of its tasks, and Claude Haiku 5.5, which passed 64%. Each run was graded twice, as pass or fail and with the rubric. The numbers are in [results.md](results.md).
 
 **This is an early look, not the final result.** It covers two of seven agents, two of four judges, and only 10 clear failed workplace runs. Both judges are also the two agents.
