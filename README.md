@@ -1,6 +1,6 @@
 # Project G: Can LLM Judges Grade Agents?
 
-All LLM calls go to hosted APIs through a small local gateway. See [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
+All LLM calls go to hosted APIs through a small local gateway. See [REPORT.md](REPORT.md) for the report (a draft, without results yet), [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
 
 ## Set up
 

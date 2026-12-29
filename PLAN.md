@@ -287,7 +287,7 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
 4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do. The sheet for the hand check is ready and can be filled in now.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.
-7. **Report and demo:** the viewer shows a trajectory, each judge's verdict and the verifier's label, in three runs for a talk. It is built and works on the pilot; make it again after the main judging.
+7. **Report and demo:** the viewer shows a trajectory, each judge's verdict and the verifier's label, in three runs for a talk. It is built and works on the pilot; make it again after the main judging. `REPORT.md` has the method, setup and limitations; what needs results is marked "to fill".
 
 Run steps 4 and 5 close together, because free models can disappear within weeks.
 
