@@ -83,6 +83,27 @@ git push
 
 Some of these lines grade a sample that the program picks by itself: 200 pairs, 300 runs for `final_state`, and 100 runs for the bias tests (the two `edit` lines). Everyone gets the same sample, but only if `data/trajectories/main` holds all 14 files. Each `main` line starts with "980 trajectories from 7 agents" when it is right. If you see fewer, stop and get the missing files first.
 
+## 4. Check 50 runs by hand
+
+All three of us do this, alone, to find out whether the checker itself is right. It doesn't need a key or the gateway, so you can do it at any time, and stop and continue later.
+
+1. Get the latest version, then open the sheet:
+   ```powershell
+   git pull --rebase --autostash
+   start audit/sheet.html
+   ```
+2. Read the rules on the first page and mark each run Pass, Fail or Can't tell. Don't open `audit/key.csv` and don't compare answers yet.
+3. Press **Save my answers** at the end. Move the file from your downloads folder and share it:
+   ```powershell
+   move "$HOME\Downloads\hand-check-*.csv" audit\answers
+   git add audit/answers
+   git commit -m "Add my hand check"
+   git pull --rebase --autostash
+   git push
+   ```
+
+When all three files are there, one of us runs `uv run python -m audit score`. Then we look at the runs in `audit/results.md` together.
+
 ## If something goes wrong
 
 | You see | Do this |

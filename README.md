@@ -77,6 +77,28 @@ It reads the saved verdicts, calls no model and takes a few seconds. It writes `
 - `tests/planted.py` invents a full experiment with known biases. The tests check that each one is found, and only where it was put.
 - `results/pilot` shows that the code works. It has only 3 failed runs, and its verdicts were given before the judges' instructions were locked.
 
+## Hand check
+
+Three people grade 50 runs without seeing the checker's result, to find out how far the checker can be trusted.
+
+```
+uv run python -m audit sheet    # makes audit/sheet.html again, always with the runs in audit/key.csv
+uv run python -m audit score    # compares audit/answers/*.csv with the checker, into audit/results.md
+```
+
+Open `audit/sheet.html` with a double click. It works offline, remembers the answers in that browser and saves them as a CSV file. `audit/key.csv` holds the checker's results, so open it only when everyone is done. `audit/results.md` lists every run where most people and the checker differ, with the expected answer.
+
+## Demo
+
+```
+uv run python -m viewer               # the main run, into results/main/viewer.html
+uv run python -m viewer --set pilot
+```
+
+One HTML file for the talk; it needs no server or internet. It tells three runs in three steps each: what the agent did, what the judges said, what the checker found. Then it shows how often each judge was right. "All runs" lists the rest.
+
+It picks the three runs itself: the judges are right, they disagree, they are all wrong. To choose your own, add `--show` and their ids, which are at the top of each run in the list.
+
 ## Claude models
 
 `opus-5`, `opus-5.6`, `sonnet-5`, `sonnet-5.6` and `haiku-5.5` are agents. `opus-5.6` is also the large judge, and `haiku-5.5` the small one. All run at low effort through Anthropic's own API.

@@ -9,12 +9,10 @@ import sys
 from pathlib import Path
 
 from .charts import draw_all
-from .load import load, load_costs
+from .load import load, load_costs, verdict_folders
 from .report import write
 from .stats import Bootstrap
 from .tables import everything
-
-VERDICTS = {"main": [Path("data/judgments"), Path("data/judgments/edited")], "pilot": [Path("data/judgments/pilot")]}
 
 
 def main() -> int:
@@ -27,8 +25,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
-    verdicts = args.verdicts or VERDICTS.get(args.set) or [Path("data/judgments") / args.set]
-    data = load(verdicts, Path("data/rollouts") / args.set, args.disputed)
+    data = load(args.verdicts or verdict_folders(args.set), Path("data/rollouts") / args.set, args.disputed)
     lines = everything(data, Bootstrap(data.tasks), load_costs(args.costs))
     out = args.out or Path("results") / args.set
     charts = draw_all(lines, out)

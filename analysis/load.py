@@ -37,6 +37,12 @@ def judge_order(judge: str) -> tuple[int, str]:
     return (ORDER.index(judge) if judge in ORDER else len(ORDER), judge)
 
 
+def verdict_folders(name: str) -> list[Path]:
+    """Where the verdicts of a set are: the main ones lie directly in data/judgments."""
+    top = Path("data/judgments")
+    return [top, top / "edited"] if name == "main" else [top / name]
+
+
 def load_runs(rollouts: Path, disputed: Path) -> dict[str, dict]:
     kinds, runs = read_disputed(disputed), {}
     for path in sorted(Path(rollouts).glob("*__*.jsonl")):

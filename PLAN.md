@@ -66,6 +66,10 @@ I read both `verify()` functions. This decides what the judges must be asked.
 **Consequence:** every judge prompt asks "did the actions reach the required state?", not "is the reply good?". Otherwise judge and verifier answer different questions.
 
 **Check on the ground truth:** we hand-check 50 trajectories (25 pass, 25 fail) and report how often we agree with the verifier.
+- All three of us grade all 50, alone, on `audit/sheet.html`. It shows the task and what the agent did, not the verifier's result or the agent's name.
+- The 50 runs come from the 700 Claude runs: 25 from each environment, 47 tasks. The verifier is the same code for every agent, so this need not wait for Qwen and Bolt.
+- Disputed runs are left out, because we already report them apart. This checks the labels that the main score relies on.
+- Half of the 50 failed on purpose, against about 16% in the full set. So we report agreement on passed and on failed runs separately, and how often the three of us agree with each other.
 
 ## Experiments
 
@@ -263,7 +267,8 @@ project_g/
   judge/         prompts/, runner, reply parser, pair builder, message edits
   analysis/      metrics, intervals and charts, from saved verdicts only
   results/       tables and charts made by analysis/
-  audit/         (to do) 50 hand-checked items
+  audit/         the sheet for hand-checking 50 runs, our answers and the scoring
+  viewer/        the demo page, and how a run is shown to people
   data/          rollouts and judge outputs (in git), cache (not in git)
 ```
 
@@ -279,10 +284,10 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
    - the gateway holds a steady rate without repeated 429 errors;
    - the measured Claude price keeps the whole run under $50.
 3. **Freeze** model IDs, prompts, task list and package versions. Done: the judge prompts are locked, and models, tasks and packages are pinned in `config/models.yaml`, `collect/tasks/main.jsonl` and the two `uv.lock` files.
-4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do.
+4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do. The sheet for the hand check is ready and can be filled in now.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.
-7. **Report and demo:** a small viewer showing a trajectory, the verifier label and each judge's verdict.
+7. **Report and demo:** the viewer shows a trajectory, each judge's verdict and the verifier's label, in three runs for a talk. It is built and works on the pilot; make it again after the main judging.
 
 Run steps 4 and 5 close together, because free models can disappear within weeks.
 
