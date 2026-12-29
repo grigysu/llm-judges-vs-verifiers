@@ -45,7 +45,7 @@ Both environments come from NVIDIA NeMo Gym 0.7.1 [8].
 | | Workplace assistant | Advanced calculations |
 |---|---|---|
 | Task | Office requests, such as "Cancel my meetings on Wednesday after 10" | Work out expressions using only the given calculators |
-| Tools | 27 tools on five databases: calendar, email, analytics, project tasks, customers | 11 calculators that are wrong on purpose |
+| Tools | 27 tools on five databases: calendar, email, analytics, project tasks, customers | 11 calculator tools, altered on purpose |
 | A run passes if | the databases end up exactly as the expected actions would leave them | every expected value appears among the tool outputs |
 | Turn limit | 20 | 40 |
 
