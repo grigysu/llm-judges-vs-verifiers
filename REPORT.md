@@ -106,6 +106,8 @@ Looking through the failed runs, we found that some were not the agent's fault. 
 
 So 30% of all failures among the Claude runs are disputed. A judge that disagrees with the verifier here may be the one that is right. We therefore find these runs with fixed rules that look only at tasks and runs, never at a judge's verdict. Judges grade them like all others, but they get their own table and never enter the main scores. This leaves 655 clear Claude runs, of which 104 failed. **[to fill: update with the open agents]**
 
+The opposite mistake is rare. The maths verifier looks for the expected values anywhere among the tool results, so an agent can get an expression wrong and still pass because another calculation returns the same number. A second fixed rule checks, for every expression, that the last operation was really called with the right inputs. It finds 2 lucky passes among the 264 clear maths runs that passed (0.8%, 95% interval 0.2% to 2.7%). We went looking for them after a judge had pointed at both, so we leave the main scores as they are. **[to fill: update with the open agents]**
+
 ### 3.6 Checking the verifier by hand
 
 The verifier is our ground truth, so we check it as well. Each of us grades the same 50 clear Claude runs alone: 25 that passed and 25 that failed, half from each environment, covering 47 tasks. The page we use shows the task and what the agent did, but not the verifier's result or the agent's name. We report how often the majority agrees with the verifier, separately for passed and failed runs, and how often we agree with each other. **[to fill: results of the hand check]**
@@ -212,7 +214,7 @@ Code, runs, verdicts and commands: https://github.com/grigysu/llm-judges-vs-veri
 ## 8. Limitations
 
 **The ground truth**
-- **The verifiers are strict, and not always right.** We set aside the disputed answers we found, but there may be others. The hand check will show how far to trust the rest.
+- **The verifiers are strict, and not always right.** We set aside the disputed answers we found and counted lucky passes in maths, but there may be other errors. The hand check will show how far to trust the rest.
 - **We wrote the rules for disputed answers after seeing which runs failed.** No judge had graded the main runs at that time, so the rules could not favour a judge, but they were not planned in advance.
 
 **The runs**

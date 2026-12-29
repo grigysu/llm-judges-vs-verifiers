@@ -17,6 +17,7 @@ from fastapi import FastAPI, Request
 
 from disputed import disputed_run, disputed_task
 from final_state import final_state
+from lucky import how, lucky
 
 HERE = Path(__file__).parent
 TASKS = [json.loads(line) for line in open(HERE / "tasks" / "pilot.jsonl", encoding="utf-8")]
@@ -148,3 +149,50 @@ def test_rounding_is_disputed_but_a_wrong_value_is_not():
 
     assert disputed_run(task, run([want[0] * (1 + 1e-14), want[1]])) == "rounding"
     assert disputed_run(task, run([want[0] * 1.001, want[1]])) is None
+
+
+def math_run(*done):
+    """A run from (tool, inputs) pairs, with the results that Gym's altered calculators give."""
+    from resources_servers.math_advanced_calculations import math_advanced_calculations_tools as calculators
+    output = []
+    for n, (tool, *inputs) in enumerate(done):
+        names = ["radians"] if tool in ("sin", "cos") else ["a", "base"] if tool == "log" else ["a", "b"]
+        output += [{"type": "function_call", "call_id": str(n), "name": tool, "arguments": json.dumps(dict(zip(names, inputs)))},
+                   {"type": "function_call_output", "call_id": str(n),
+                    "output": json.dumps({"solution": getattr(calculators, tool)(*inputs)})}]
+    return {"reward": 1.0, "response": {"output": output}}
+
+
+def ways(asked: str, values: list[float], *done) -> list[str]:
+    task = {"env": "math_advanced_calculations", "ground_truth": json.dumps(values), "responses_create_params": {
+        "input": [{"role": "user", "content": f"Get me the values for {asked} using only the given tools."}]}}
+    return [way for *_, way in how(task, math_run(*done))]
+
+
+@pytest.mark.parametrize("last, way", [(("cos", 0.0), "worked out"), (("cos", 3.0), "lucky")])
+def test_a_right_number_from_another_calculation_is_luck(last, way):
+    # 7 - 4 is 0 here, so the cosine wants 0.0. The second expression returns 0.0 as well.
+    assert ways("cos((7.0 - 4.0)), and (0.0 / 2.0)", [0.0, 0.0], ("subtract", 7, 4), ("divide", 0, 2), last) == [way, "worked out"]
+
+
+def test_harmless_shortcuts_are_not_luck():
+    x = 0.5 * 3 / 2
+    assert ways("sin(-((3.0 / 2.0)))", [math_value("sin", x)], ("divide", 3, 2), ("sin", x)) == ["worked out"]  # no negate
+    assert ways("sin(-((3.0 / 2.0)))", [math_value("sin", x)], ("divide", 3, 2), ("sin", -x)) == ["other way"]
+    assert ways("(1.0 + 2.0)", [4.2], ("add", 2, 1)) == ["worked out"]
+    assert ways("-(6.0), and pi", [6.0, math_value("pi")], ("negate", 6), ("pi",)) == ["worked out", "worked out"]
+
+
+def math_value(tool, *inputs):
+    from resources_servers.math_advanced_calculations import math_advanced_calculations_tools as calculators
+    return getattr(calculators, tool)(*inputs)
+
+
+def test_the_two_lucky_runs_are_found():
+    found = {}
+    with open(HERE.parent / "data" / "rollouts" / "main" / "math_advanced_calculations__haiku-5.5.jsonl", encoding="utf-8") as f:
+        for run in map(json.loads, f):
+            task = MAIN["math_advanced_calculations", run["id"]]
+            if run["reward"] == 1 and not disputed_task(task) and lucky(task, run):
+                found[run["id"]] = lucky(task, run)
+    assert found == {1001: [("((8.0 - 4.0) + -(5.0))", 7.2)], 2147: [("cos((7.0 - 4.0))", 0.0)]}

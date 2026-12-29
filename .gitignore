@@ -11,4 +11,5 @@ data/*
 !data/trial/
 !data/costs/
 !data/disputed.csv
+!data/lucky.csv
 data/rollouts/check/

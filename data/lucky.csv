@@ -1,0 +1,3 @@
+id,expression,expected
+math_advanced_calculations:1001:haiku-5.5,((8.0 - 4.0) + -(5.0)),7.2
+math_advanced_calculations:2147:haiku-5.5,cos((7.0 - 4.0)),0.0

@@ -15,7 +15,17 @@ On the 655 clear runs Opus differs from the verifier 5 times as pass or fail and
 | Maths 1001 | Haiku | **Lucky pass.** The agent's last sum was wrong (-2.8). The right value, 7.2, only appears because another sum also gave 7.2. Opus failed it with the rubric only |
 | Maths 4744 | Haiku | **Opus is wrong,** with the rubric only. The agent used -0.4007 instead of 0.4007, but this `sin` gives the same value for both |
 
-So as pass or fail, none of Opus's five differences is a clear mistake. The verifier accepts a maths run if the right number appears anywhere, even by chance. We found these two lucky passes because Opus pointed at them; we have not searched all runs for more.
+So as pass or fail, none of Opus's five differences is a clear mistake. The verifier accepts a maths run if the right number appears anywhere, even by chance.
+
+## How many maths runs pass by luck
+
+Opus pointed us at two lucky passes, so we searched all maths runs for more. `collect/lucky.py` does this with a fixed rule that looks only at the tasks and tool calls. For every expression a passed run was asked for, it checks that the last operation was really called with the right inputs. If the value only comes from calls that work out something else, the pass was luck.
+
+- **2 of the 264 clear maths runs that passed did so by luck** (0.8%, 95% interval 0.2% to 2.7%): the same two, both by Haiku. They are listed in `data/lucky.csv`.
+- Of the 926 expressions in these runs, 923 were worked out properly and one (task 4744) was reached another harmless way.
+- With the rubric, Opus failed both lucky runs. As pass or fail it failed one, and noticed that the other's value came from another calculation.
+
+So a pass from the maths verifier can be trusted almost always. Its failures are the weaker side: see the disputed answers.
 
 ## What Haiku gets wrong
 
