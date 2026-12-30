@@ -230,7 +230,7 @@ The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change 
 | Trials, the pilot and testing the judge wording (done) | | $2.40 |
 | **Whole project, with 10-30% spare on what is left** | | **about $39-43** |
 
-Spent so far: $25.57. Grading the two local agents takes about $3.70 of what is left.
+Spent so far: $29.44. Opus 5.6 and Haiku 5.5 have graded all 980 finished runs, pointwise and with the rubric. The rest needs Qwen4 and Bolt.
 
 - These are measured prices from the pilot, adjusted for the longer runs in the main set.
 - Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $21 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.

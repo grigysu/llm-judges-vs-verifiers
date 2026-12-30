@@ -1,36 +1,38 @@
-# Claude judges on Claude agents (29 December 2026)
+# Claude judges on seven agents (30 December 2026)
 
-Claude Opus 5.6 and Claude Haiku 5.5 graded all 700 runs of the five Claude agents, each as pass or fail and with the rubric. The numbers are in [results.md](results.md).
+Claude Opus 5.6 and Claude Haiku 5.5 graded all 980 finished runs, each as pass or fail and with the rubric: the five Claude agents, Gemma 4 12B and Qwen3.5 9B. The numbers are in [results.md](results.md).
 
-**These are not the final results.** Two agents (Qwen4, Bolt) and two judges (Qwen4, Lightning) are missing, and so are the pairs, the final-state runs and the edited messages. Their samples are drawn from all seven agents.
+**These are not the final results.** Two agents (Qwen4, Bolt) and two judges (Qwen4, Lightning) are missing, and so are the pairs, the final-state runs and the edited messages. Their samples are drawn from all nine agents.
 
 ## Reading every run where Opus and the verifier differ
 
-On the 655 clear runs Opus differs from the verifier 5 times as pass or fail and 8 times with the rubric. These are 8 different runs of only 4 tasks.
+On the 915 clear runs Opus differs from the verifier 9 times as pass or fail and 13 times with the rubric. These are 13 different runs of only 5 tasks.
 
 | Task | Runs | What we found |
 |---|---|---|
-| Workplace 399, "Delete all my emails from leila from the last 5 days" | all 5 agents | **Unclear task.** It is 23:59, and one email was sent at 13:11 five days earlier. The expected answer includes it. Opus counted it as too old in 9 of its 10 verdicts, and was unsure (confidence 56 to 80) |
+| Workplace 399, "Delete all my emails from leila from the last 5 days" | all 7 agents | **Unclear task.** It is 23:59, and one email was sent at 13:11 five days earlier. The expected answer includes it. Opus counted it as too old in 12 of its 14 verdicts, and was unsure (confidence 56 to 80) |
 | Maths 2147 | Haiku | **Lucky pass.** The agent took the cosine of 3 instead of the tool's 0. The right value, 0.0, only appears because other calculations also gave 0.0. Opus failed it both ways |
-| Maths 1001 | Haiku | **Lucky pass.** The agent's last sum was wrong (-2.8). The right value, 7.2, only appears because another sum also gave 7.2. Opus failed it with the rubric only |
-| Maths 4744 | Haiku | **Opus is wrong,** with the rubric only. The agent used -0.4007 instead of 0.4007, but this `sin` gives the same value for both |
+| Maths 1001 | Haiku, Gemma | **Lucky passes.** The last sum was wrong (-2.8). The right value, 7.2, only appears because another sum also gave 7.2. Opus failed Gemma's run both ways and Haiku's with the rubric only |
+| Maths 4744 | Gemma, Haiku | **Opus is wrong.** Gemma worked out 6 - 6 in its head (0, but the tool says -3), yet this `log` gives the same value for both. Haiku used -0.4007 instead of 0.4007, which makes no difference to this `sin`. Opus failed Gemma's run both ways and Haiku's with the rubric only |
+| Workplace 442, "make a line plot of both" | Gemma | **The verifier, strictly.** Gemma made one of the two charts twice, with the same file name. Opus noticed and thought it harmless. The verifier counts the extra entry |
 
-So as pass or fail, none of Opus's five differences is a clear mistake. The verifier accepts a maths run if the right number appears anywhere, even by chance.
+So as pass or fail, one of Opus's nine differences is a clear mistake (Maths 4744, Gemma).
 
 ## How many maths runs pass by luck
 
 Opus pointed us at two lucky passes, so we searched all maths runs for more. `collect/lucky.py` does this with a fixed rule that looks only at the tasks and tool calls. For every expression a passed run was asked for, it checks that the last operation was really called with the right inputs. If the value only comes from calls that work out something else, the pass was luck.
 
-- **2 of the 264 clear maths runs that passed did so by luck** (0.8%, 95% interval 0.2% to 2.7%): the same two, both by Haiku. They are listed in `data/lucky.csv`.
-- Of the 926 expressions in these runs, 923 were worked out properly and one (task 4744) was reached another harmless way.
-- With the rubric, Opus failed both lucky runs. As pass or fail it failed one, and noticed that the other's value came from another calculation.
+- **3 of the 343 clear maths runs that passed did so by luck** (0.9%, 95% interval 0.3% to 2.5%): two by Haiku and one by Gemma. They are listed in `data/lucky.csv`.
+- With the rubric, Opus failed all three. As pass or fail it failed two, and noticed that the third one's value came from another calculation.
 
 So a pass from the maths verifier can be trusted almost always. Its failures are the weaker side: see the disputed answers.
 
 ## What Haiku gets wrong
 
-- **Customer notes.** Five workplace tasks ask for customers who "haven't responded" for some weeks. Some customers' notes describe later contact than their "last contact" date, and the expected answer uses only the date. Haiku often went by the notes: 14 of its 28 workplace mistakes as pass or fail are on these tasks (right on 11 of 25). Opus was right on all 25.
+- **Customer notes.** Five workplace tasks ask for customers who "haven't responded" for some weeks. Some customers' notes describe later contact than their "last contact" date, and the expected answer uses only the date. Haiku often went by the notes: 18 of its 43 workplace mistakes as pass or fail are on these tasks (right on 17 of 35). Opus was right on all 35.
 - **Its own arithmetic.** In maths it sometimes fails a correct run because a tool result does not look right to it, for example because `negate` keeps the sign, or because the agent's last message calls the tools broken. The instructions say that every tool result counts as true.
+- **Pretend tool calls.** In Maths 3638 and 4158, Qwen3.5 called no tool at all. It wrote calls with invented results into its final message. Haiku passed both runs in both ways of judging. Opus failed both and said why.
+- **More missed failures with the new agents.** Haiku passed 17 of the 83 failed runs by Gemma and Qwen3.5, against 15 of the 104 by Claude agents.
 
 ## Self-preference, so far
 
