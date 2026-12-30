@@ -2,6 +2,8 @@
 
 You run two open models as agents and two as judges, on your own free NVIDIA key. It is about 20 minutes of setup, then commands that run by themselves. No Claude account, GPU or WSL2 needed.
 
+`qwen` always means Qwen4 on NVIDIA. `qwen-9b` is another model, Qwen3.5 9B, which already ran on the main PC.
+
 ## Set up once
 
 1. Accept the GitHub invitation. If you don't have git and uv yet, install them, then open a new PowerShell window:
@@ -50,7 +52,7 @@ uv run --project collect python collect/run.py --set main --agents qwen bolt
 Share the four new files:
 
 ```powershell
-git add data/rollouts
+git add data/rollouts/main
 git commit -m "Add Qwen and Bolt runs"
 git pull --rebase --autostash
 git push
@@ -58,7 +60,7 @@ git push
 
 ## 3. Run the judges
 
-First check that `data/rollouts/main` has all 14 files: 7 agents x 2 environments. If not, wait for the others and run `git pull --rebase --autostash` again.
+First check that `data/rollouts/main` has all 18 files: 9 agents x 2 environments. If not, wait for the others and run `git pull --rebase --autostash` again.
 
 ```powershell
 uv run --project collect python collect/disputed.py
@@ -81,7 +83,7 @@ git pull --rebase --autostash
 git push
 ```
 
-Some of these lines grade a sample that the program picks by itself: 200 pairs, 300 runs for `final_state`, and 100 runs for the bias tests (the two `edit` lines). Everyone gets the same sample, but only if `data/trajectories/main` holds all 14 files. Each `main` line starts with "980 trajectories from 7 agents" when it is right. If you see fewer, stop and get the missing files first.
+Some of these lines grade a sample that the program picks by itself: 200 pairs, 300 runs for `final_state`, and 100 runs for the bias tests (the two `edit` lines). Everyone gets the same sample, but only if `data/trajectories/main` holds all 18 files. Each `main` line starts with "1260 trajectories from 9 agents" when it is right. If you see fewer, stop and get the missing files first.
 
 ## 4. Check 50 runs by hand
 

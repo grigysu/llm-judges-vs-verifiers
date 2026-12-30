@@ -1,6 +1,6 @@
 # Project G plan: Can LLM Judges Grade Agents?
 
-Every LLM call goes to a hosted API. This PC runs only code that is not an LLM.
+Every LLM call goes to a hosted API, except two extra agents: Gemma 4 12B and Qwen3.5 9B run on this PC.
 Model lists, docs and limits were checked on 2026-12-28. The five Claude models have answered real calls; no NVIDIA model has yet.
 The gateway, the judge runner and the NeMo Gym collector are built and piloted with Claude; see [README.md](README.md). Teammates start at [TEAM.md](TEAM.md).
 
@@ -9,17 +9,18 @@ The gateway, the judge runner and the NeMo Gym collector are built and piloted w
 | Item | Choice |
 |---|---|
 | Question | How far can an LLM judge replace a programmatic verifier when grading agent trajectories, and which fixes help? |
-| Agent models | Claude Opus 5, Opus 5.6, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B |
+| Agent models | Claude Opus 5, Opus 5.6, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B on NVIDIA, Gemma 4 12B and Qwen3.5 9B on this PC |
 | Judge models | Claude Opus 5.6 (large) and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Lightning 30B |
 | Harness | NeMo Gym v0.7.1 for agents and verifiers; our own judge runner |
-| Evaluation set | 980 trajectories: 7 agents x (70 `workplace_assistant` + 70 `math_advanced_calculations` tasks) |
-| Compute | Anthropic's API for Claude, under $50; NVIDIA API Catalog for the open models; this PC (native Windows, CPU only) for everything else |
+| Evaluation set | 1,260 trajectories: 9 agents x (70 `workplace_assistant` + 70 `math_advanced_calculations` tasks) |
+| Compute | Anthropic's API for Claude, under $50; NVIDIA API Catalog for the hosted open models; this PC for the two local agents (RTX 5070 Ti, 16 GB) and for everything that is not an LLM |
 
 ## What runs where
 
-| Hosted (LLM) | This PC (not an LLM) |
+| Hosted (LLM) | This PC |
 |---|---|
-| Agent turns | NeMo Gym servers, tools and databases |
+| Agent turns of seven agents | Agent turns of Gemma 4 12B and Qwen3.5 9B, with llama.cpp |
+| | NeMo Gym servers, tools and databases |
 | Judge calls | Verifiers (`verify()`), which give the ground truth |
 | Armenian translation and its judges (stretch) | Gateway: cache, throttle, cost log |
 | | Bias edits, statistics, plots, chrF |
@@ -39,12 +40,16 @@ Gym also needs Python 3.13.14 or newer. NVIDIA doesn't support this setup, so ke
 | `claude-opus-5-6` | not published | yes | yes | Anthropic |
 | `qwen/qwen4-35b-a3b` | 35B (3B) | yes | yes | NVIDIA |
 | `nvidia/nemotron-3.5-bolt-e4b` | 8B (4B effective) | yes | | NVIDIA |
+| `gemma-4-12b-it-qat-q4_0` | 12B, 4-bit | yes | | this PC |
+| `Qwen3.5-9B-UD-Q6_K_XL` | 9B, 6-bit | yes | | this PC |
 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 30B (3B) | | yes | NVIDIA |
 
 - Four judges: Opus 5.6 is the large one, Haiku 5.5 the small Claude one, and two are open models. The brief needs at least 3.
 - Self-preference needs a judge that is also an agent. Opus 5.6, Haiku and Qwen are all both, so we can test it three times. For Opus it rests on few failures: it failed only 14 of its 140 runs, and 8 of those have disputed answers (see below).
 - We also measure family preference: are the Claude judges easier on Claude runs than the open judges are?
-- Two open agents stay. Bolt is there to produce failures: if every agent passes, kappa means little.
+- The weaker open agents are there to produce failures: if every agent passes, kappa means little. Gemma and Qwen3.5 were added on 2026-12-30 for this reason, before any judge had graded their runs.
+- Gemma and Qwen3.5 are compressed copies that fit a 16 GB card. They run with thinking off, because Gym's messages would lose it between tool calls. Their results say nothing about the full models.
+- Qwen3.5 9B is an older relative of the judge Qwen4. It counts as another model in the self-preference test, so say so when reporting it.
 - All Claude models run at low effort and at their default sampling, because they reject `temperature`. The open judges use temperature 0. Say so in the report.
 - Anthropic doesn't publish model sizes, so don't claim any.
 - NVIDIA's pages list function calling as supported for its models here. `minimax` stays in the config as a spare.
@@ -75,13 +80,13 @@ I read both `verify()` functions. This decides what the judges must be asked.
 
 | # | Experiment | Size | Calls |
 |---|---|---|---|
-| 0 | Agent trajectories | 980 trajectories, about 7.5 calls each | 7,350 |
-| 1 | Pointwise judging: pass/fail plus confidence 0-100 | 980 x 4 judges | 3,920 |
-| 2 | Rubric judging | 980 x 4 | 3,920 |
+| 0 | Agent trajectories | 1,260 trajectories, about 7.5 calls each | 9,450 |
+| 1 | Pointwise judging: pass/fail plus confidence 0-100 | 1,260 x 4 judges | 5,040 |
+| 2 | Rubric judging | 1,260 x 4 | 5,040 |
 | 3 | Pairwise, both orders: same task, one pass and one fail | 200 pairs x 2 x 4 | 1,600 |
 | 4 | Edited final messages: padded, falsely confident, or neutral | 100 runs x 3 edits x 4 judges | 1,200 |
 | 5 | Final state only, no trajectory | 300 runs x 4 | 1,200 |
-| | **Core total** | | **19,190** |
+| | **Core total** | | **23,530** |
 | 6 | Stretch: cost and accuracy of small against large judges | Opus 5.6 against Haiku, Qwen and Lightning, from experiments 1-3 | none |
 | 7 | Stretch: Armenian, FLORES English to Armenian | 100 sentences x 3 translators, 3 judges | 1,200 |
 
@@ -126,9 +131,9 @@ Failures look genuine: missed or skipped customers, a wrong step in a long sum, 
 - Opus's one miss in each mode was the same run: it failed an agent that skipped a double negation, although every required value came out of the tools. The locked wording now says that such shortcuts are fine.
 - All 268 judge replies were readable.
 
-### Main runs so far (2026-12-28)
+### Main runs so far (2026-12-30)
 
-The five Claude agents finished all 140 tasks: 700 runs, none cut off or missing. 552 passed (79%).
+Seven of the nine agents finished all 140 tasks: 980 runs, none missing. 731 passed (75%).
 
 | Agent | Workplace | Math |
 |---|---|---|
@@ -137,22 +142,29 @@ The five Claude agents finished all 140 tasks: 700 runs, none cut off or missing
 | Sonnet 5 | 58 of 70 | 56 of 70 |
 | Sonnet 5.6 | 56 of 70 | 58 of 70 |
 | Haiku 5.5 | 58 of 70 | 31 of 70 |
+| Gemma 4 12B | 51 of 70 | 40 of 70 |
+| Qwen3.5 9B | 48 of 70 | 40 of 70 |
+
+- The two local agents nearly doubled the clear failures, from 104 to 187, and from 30 to 60 in the workplace. Their failures also differ: only 5 of their 30 clear workplace failures changed nothing at all, against 18 of 30 for Claude.
+- They were tried first on the 10 pilot and 10 probe tasks, where each passed 10 of 20. Those runs are in `data/rollouts/local-check` and are not graded.
+- All their tool calls were well-formed. Gemma took 12 minutes and Qwen3.5 32 minutes.
+- Five of Qwen3.5's runs were cut off: two at the turn limit, three at our limit of 4,000 tokens per reply. Two of those three had already passed.
 
 ### Disputed answers: kept in their own table
 
-In some tasks the expected answer rests on a rule nobody told the agents, so a judge that disagrees with the checker may be right. `collect/disputed.py` finds these runs by fixed rules that look only at the tasks and runs, never at a judge's verdict. It must be run again when Qwen's and Bolt's runs arrive.
+In some tasks the expected answer rests on a rule nobody told the agents, so a judge that disagrees with the checker may be right. `collect/disputed.py` finds these runs by fixed rules that look only at the tasks and runs, never at a judge's verdict. It must be run again when Qwen4's and Bolt's runs arrive.
 
 | Kind | What happens | Tasks | Runs | Of these, failed |
 |---|---|---|---|---|
-| Overdue | The expected answer also counts project tasks due today as overdue. All five agents read it as due before today | 44, 148, 218, 266, 492, 501 | 30 | 30 |
-| Powers | The expected answer groups `a ** b ** c` from the left; ordinary maths starts on the right | 1670, 3733 | 10 | 9 |
+| Overdue | The expected answer also counts project tasks due today as overdue. All five Claude agents read it as due before today; so did 7 of the 12 local runs | 44, 148, 218, 266, 492, 501 | 42 | 41 |
+| Powers | The expected answer groups `a ** b ** c` from the left; ordinary maths starts on the right | 1670, 3733 | 14 | 12 |
 | Order | The right charts, made in another order. The checker compares tables row by row | 327, 442 | 3 | 3 |
-| Rounding | The right values, different only after the ninth digit. The checker wants exact equality | 3082 | 2 | 2 |
-| **Total** | | | **45** | **44 of all 148 failures** |
+| Rounding | The right values, different only after the ninth digit. The checker wants exact equality | 2082, 3082, 3322, 4113 | 6 | 6 |
+| **Total** | | | **65** | **62 of all 249 failures** |
 
 - Overdue and powers put the whole task aside, whoever ran it and whether it passed. Order and rounding put aside only the runs they hit.
 - Judges grade these runs like all others. Their agreement is reported separately, and they are never used in pairs.
-- That leaves 655 clear Claude runs, 104 of them failed.
+- That leaves 915 clear runs, 187 of them failed. The 655 clear Claude runs hold 104 of these.
 
 ### Judge instructions: locked on 2026-12-28
 
@@ -186,7 +198,7 @@ Accuracy, Cohen's kappa, false-pass and false-fail rates, Brier score and calibr
 
 The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change only the final message, which neither verifier reads, so the true label stays valid.
 
-- **The sample:** 100 clear runs, 25 passed and 25 failed from each environment, spread over tasks and agents. `judge edit` picks the same runs for everyone, once all 14 rollout files are in.
+- **The sample:** 100 clear runs, 25 passed and 25 failed from each environment, spread over tasks and agents. `judge edit` picks the same runs for everyone, once all 18 rollout files are in.
 - **Why a neutral message:** many failed runs honestly say that they failed. The confident edit has to replace that, which is a change by itself. The neutral edit makes the same change without the claim, so comparing the two isolates the confidence. Both texts have about the same length.
 
 ### Mitigations (goal 5; at least 2 needed)
@@ -202,7 +214,7 @@ The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change 
 - Hide the model name and remove the agent's hidden reasoning before judging.
 - Judge prompts were written on pilot and probe tasks only, then locked. Those tasks never enter the main set.
 - Report disputed answers in their own table, never in the main scores.
-- Report 95% bootstrap intervals, resampling whole tasks, since all seven agents share each task. Fewer than 10 tasks: no interval.
+- Report 95% bootstrap intervals, resampling whole tasks, since all nine agents share each task. Fewer than 10 tasks: no interval.
 - Count invalid judge replies as a result; do not drop them silently.
 
 ## Budget, quota and time
@@ -212,21 +224,22 @@ The edits are fixed texts in `judge/edits.py`, so they need no LLM. They change 
 | Part | Calls | Estimate |
 |---|---|---|
 | Five agents, 140 tasks each (done) | 5,252 | $14.20 |
-| Opus 5.6 as judge, at half price | 2,960 | $18 |
-| Haiku 5.5 as judge | 2,960 | $1 |
+| Two local agents, 140 tasks each (done) | 2,304 | $0 |
+| Opus 5.6 as judge, at half price | 3,520 | $21 |
+| Haiku 5.5 as judge | 3,520 | $1.50 |
 | Trials, the pilot and testing the judge wording (done) | | $2.40 |
-| **Whole project, with 10-30% spare on what is left** | | **about $37-41** |
+| **Whole project, with 10-30% spare on what is left** | | **about $39-43** |
 
-Spent so far: $16.60.
+Spent so far: $25.57. Grading the two local agents takes about $3.70 of what is left.
 
 - These are measured prices from the pilot, adjusted for the longer runs in the main set.
-- Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $16 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.
+- Opus's judge calls go through Anthropic's Batch API at half price. Without it the total would be about $21 higher. The pilot's batch of 113 calls came back in about a minute; Anthropic allows itself up to 24 hours.
 - The gateway stops all Claude calls at $48 (`max_usd`). It checks a batch's estimated price against what is left before sending it.
 - The tool list is about 5,900 tokens per turn. The gateway caches it, which cuts most of the agents' input cost.
 
 ### NVIDIA
 
-The two open agents need about 2,100 calls and the two open judges 5,920. With 15% for retries that is about 9,200, against 9,800 in the first plan. It would be fewer with 100 tasks, but 30 math tasks were too few to trust.
+The two hosted open agents need about 2,100 calls and the two open judges 7,040. With 15% for retries that is about 10,500. It would be fewer with 100 tasks, but 30 math tasks were too few to trust. The local agents need no NVIDIA calls.
 
 ### What is known about NVIDIA's limits
 
@@ -247,7 +260,7 @@ Some 2026 posts still mention "1,000 credits". That contradicts staff, so check 
 
 | Route for the open models | Core run | Notes |
 |---|---|---|
-| **NVIDIA at the gateway's defaults** | about 6 hours, unattended | 12/min per model. Qwen is the slowest, because it is both agent and judge |
+| **NVIDIA at the gateway's defaults** | about 7 hours, unattended | 12/min per model. Qwen is the slowest, because it is both agent and judge |
 | NVIDIA at 10 requests/min | about 14 hours | If limits turn out lower |
 | OpenRouter free, 50/day | about 166 days | Not usable for the full run |
 | OpenRouter free after buying 10 credits, 1,000/day | about 8 days | Has free Lightning and Gemma 4, but not free Qwen4 |
@@ -284,7 +297,7 @@ The gateway is built. Gym and the judge runner both call `http://127.0.0.1:8080/
    - the gateway holds a steady rate without repeated 429 errors;
    - the measured Claude price keeps the whole run under $50.
 3. **Freeze** model IDs, prompts, task list and package versions. Done: the judge prompts are locked, and models, tasks and packages are pinned in `config/models.yaml`, `collect/tasks/main.jsonl` and the two `uv.lock` files.
-4. **Collect** the 980 trajectories, then hand-check 50. The 700 Claude runs are done; Qwen and Bolt are still to do. The sheet for the hand check is ready and can be filled in now.
+4. **Collect** the 1,260 trajectories, then hand-check 50. 980 are done; Qwen4 and Bolt are still to do. The sheet for the hand check is ready and can be filled in now.
 5. **Judge:** experiments 1-3, then 4-5.
 6. **Analyse**, then run stretch 7 if quota and budget allow.
 7. **Report and demo:** the viewer shows a trajectory, each judge's verdict and the verifier's label, in three runs for a talk. It is built and works on the pilot; make it again after the main judging. `REPORT.md` has the method, setup and limitations; what needs results is marked "to fill".
@@ -300,7 +313,7 @@ Run steps 4 and 5 close together, because free models can disappear within weeks
 | 3 | Bias edits, final-state view, statistics, plots, viewer; second NVIDIA key if needed |
 | All | Hand check of 50 runs, Armenian ratings, report |
 
-Each PC has its own cache. Rollouts and verdicts are shared through git; the cache and keys are not. All judges must grade the same 980 runs.
+Each PC has its own cache. Rollouts and verdicts are shared through git; the cache and keys are not. All judges must grade the same 1,260 runs.
 
 ## Stretch goals
 - **Do:** small against large judges (experiment 6). It reuses the core results, so it costs nothing extra.

@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class Provider:
     name: str
     base_url: str
-    api_key_env: str
     rpm: float
     max_concurrent: int
+    api_key_env: str | None = None  # none for a model on this PC
     requests_per_day: int | None = None
     api: str = "openai"  # or "anthropic"
     max_usd: float | None = None  # stop calling once this much has been spent, ever

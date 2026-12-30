@@ -1,6 +1,6 @@
 # Project G: Can LLM Judges Grade Agents?
 
-All LLM calls go to hosted APIs through a small local gateway. See [REPORT.md](REPORT.md) for the report (a draft, without results yet), [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
+All LLM calls go through a small local gateway: to hosted APIs, or to two models on this PC. See [REPORT.md](REPORT.md) for the report (a draft, with first results), [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
 
 ## Set up
 
@@ -112,6 +112,16 @@ It picks the three runs itself: the judges are right, they disagree, they are al
 - `opus-5.6` has `batch: true`: its grading calls go out together at half price through Anthropic's Batch API. Replies usually take minutes, at most 24 hours. If you stop the gateway meanwhile, start it again later and repeat the command: it collects the results and pays nothing twice.
 - The tool list and the run so far are cached at Anthropic, which makes later turns much cheaper.
 - A tool's `strict` flag is ignored for Claude. Forcing a tool call and images are refused.
+
+## Models on this PC
+
+`gemma-12b` and `qwen-9b` are agents that run with [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) (tested with build 13805) on a 16 GB NVIDIA card. They need no key and cost nothing. Only one fits on the card at a time.
+
+```
+.\scripts\local_model.ps1 gemma-12b -From C:\path\to\folder
+```
+
+The folder holds `llama.cpp\` and `models\`, with `gemma-4-12b-it-qat-q4_0.gguf` from [Google](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) and `Qwen3.5-9B-UD-Q6_K_XL.gguf` from [Unsloth](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF). Leave that window open, start the gateway, then run `collect/run.py` with `--agents gemma-12b --concurrency 1`.
 
 ## NeMo Gym agents
 

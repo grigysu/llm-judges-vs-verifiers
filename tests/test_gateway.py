@@ -31,6 +31,14 @@ async def test_alias_becomes_full_id_and_key_is_added():
     assert len(rig.fake.seen) == 1  # alias and ID share one cache entry
 
 
+async def test_model_on_this_pc_needs_no_key_and_gets_none(monkeypatch):
+    rig = Rig(providers={"p": {"api_key_env": None}})
+    assert (await rig.ask()).status_code == 200
+    assert rig.fake.seen[0]["auth"] is None
+    monkeypatch.delenv("FAKE_KEY")
+    assert (await rig.ask(model="c")).status_code == 401  # a hosted model still needs its key
+
+
 async def test_anything_that_changes_the_reply_changes_the_key():
     rig = Rig()
     await rig.ask()
@@ -227,7 +235,11 @@ def test_shipped_config_is_valid(tmp_path, monkeypatch):
     config = load_config()
     assert {"bolt", "lightning", "qwen", "minimax"} <= set(config.models)
     for provider in config.providers.values():
-        assert provider.base_url.startswith("https://")
+        # Only a model on this PC may go without a key and without https.
+        local = provider.base_url.startswith("http://127.0.0.1:")
+        assert local if provider.api_key_env is None else provider.base_url.startswith("https://")
+    local = [p.base_url for p in config.providers.values() if p.api_key_env is None]
+    assert len(local) == len(set(local))  # one port per model
     env = tmp_path / ".env"
     env.write_text("# note\nNEW_KEY = 'abc'\nEMPTY=\nFAKE_KEY=other\n")
     monkeypatch.delenv("NEW_KEY", raising=False)

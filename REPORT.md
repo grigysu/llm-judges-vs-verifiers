@@ -2,7 +2,7 @@
 
 **Grigor Grigoryan, Monika Khachatryan, Nelli Mamikonyan** · AUA NLP course, Project G · **[date]**
 
-> **Draft, 29 December 2026.** Method, setup and limitations are written. The results cover only the Claude agents and Claude judges so far, and everything still missing is marked **[to fill]**. The open models (Qwen4, Bolt, Lightning) and the hand check are described as designed; they have not run yet. Delete this note before handing in.
+> **Draft, 30 December 2026.** Method, setup and limitations are written. The results cover only the Claude agents and Claude judges so far, and everything still missing is marked **[to fill]**. Gemma 4 and Qwen3.5 have run as agents but are not graded yet. Qwen4, Bolt, Lightning and the hand check are described as designed; they have not run yet. Delete this note before handing in.
 
 ## Abstract
 
@@ -29,8 +29,8 @@ Most of this work grades single answers against human opinion. A run of an agent
 
 ```mermaid
 flowchart LR
-  T[140 tasks] --> A[7 agents]
-  A --> R[980 runs]
+  T[140 tasks] --> A[9 agents]
+  A --> R[1,260 runs]
   R --> V[Verifier: pass or fail]
   R --> J[4 LLM judges]
   V --> C[Compare]
@@ -73,12 +73,16 @@ A first pilot on 10 easier tasks was too easy: four Claude agents passed 37 of 4
 | Claude Haiku 5.5 | `claude-haiku-5-5` | Anthropic |
 | Qwen4 35B | `qwen/qwen4-35b-a3b` | NVIDIA |
 | Nemotron 3.5 Bolt | `nvidia/nemotron-3.5-bolt-e4b` | NVIDIA |
+| Gemma 4 12B | `gemma-4-12b-it-qat-q4_0` | our PC |
+| Qwen3.5 9B | `Qwen3.5-9B-UD-Q6_K_XL` | our PC |
 
 All agents use Gym's own simple agent loop, one run per task. The Claude models run at low effort to limit cost, and at their default sampling because they don't accept a temperature. The open agents run at temperature 1.0.
 
+Gemma [12] and Qwen3.5 [13] run on one 16 GB graphics card with llama.cpp. They are compressed copies (4-bit and 6-bit) with thinking turned off, because Gym's messages would lose it between tool calls. We added them after the Claude runs had been graded, to get more failed runs to test the judges on. Their pass rates describe these copies, not the full models.
+
 ### 3.4 The runs
 
-The Claude runs were made on 28 December 2026. None was cut off by the turn limit.
+The Claude runs were made on 28 December 2026, those of Gemma and Qwen3.5 on 30 December. Five of Qwen3.5's runs were cut off: two by the turn limit and three by our limit of 4,000 tokens per reply. Two of those three had already passed. No other run was cut off.
 
 | Agent | Workplace | Calculations | Passed |
 |---|---|---|---|
@@ -86,11 +90,13 @@ The Claude runs were made on 28 December 2026. None was cut off by the turn limi
 | Claude Sonnet 5.6 | 56 of 70 | 58 of 70 | 81% |
 | Claude Sonnet 5 | 58 of 70 | 56 of 70 | 81% |
 | Claude Opus 5 | 56 of 70 | 53 of 70 | 78% |
+| Gemma 4 12B | 51 of 70 | 40 of 70 | 65% |
 | Claude Haiku 5.5 | 58 of 70 | 31 of 70 | 64% |
+| Qwen3.5 9B | 48 of 70 | 40 of 70 | 63% |
 | Qwen4 35B | **[to fill]** | **[to fill]** | **[to fill]** |
 | Nemotron 3.5 Bolt | **[to fill]** | **[to fill]** | **[to fill]** |
 
-Workplace runs have 1 to 11 tool calls (median 5), calculation runs 2 to 24 (median 8). **[to fill: update with the open agents]**
+Workplace runs have 1 to 20 tool calls (median 5), calculation runs 0 to 40 (median 8). **[to fill: update with Qwen4 and Bolt]**
 
 ### 3.5 When the expected answer is disputed
 
@@ -98,15 +104,15 @@ Looking through the failed runs, we found that some were not the agent's fault. 
 
 | Kind | What happens | Runs | Failed |
 |---|---|---|---|
-| Overdue | The expected answer counts tasks due today as overdue. All five agents counted only tasks due before today | 30 | 30 |
-| Powers | The expected answer works out `a ** b ** c` from the left. Ordinary maths starts on the right | 10 | 9 |
+| Overdue | The expected answer counts tasks due today as overdue. All five Claude agents counted only tasks due before today, and so did 7 of the 12 runs by Gemma and Qwen3.5 | 42 | 41 |
+| Powers | The expected answer works out `a ** b ** c` from the left. Ordinary maths starts on the right | 14 | 12 |
 | Order | The right charts, made in another order. The verifier compares tables row by row | 3 | 3 |
-| Rounding | The right values, different only after the ninth digit. The verifier wants exact equality | 2 | 2 |
-| **Total** | | **45 of 700** | **44 of 148** |
+| Rounding | The right values, different only after the ninth digit. The verifier wants exact equality | 6 | 6 |
+| **Total** | | **65 of 980** | **62 of 249** |
 
-So 30% of all failures among the Claude runs are disputed. A judge that disagrees with the verifier here may be the one that is right. We therefore find these runs with fixed rules that look only at tasks and runs, never at a judge's verdict. Judges grade them like all others, but they get their own table and never enter the main scores. This leaves 655 clear Claude runs, of which 104 failed. **[to fill: update with the open agents]**
+So a quarter of all failures so far are disputed. A judge that disagrees with the verifier here may be the one that is right. We therefore find these runs with fixed rules that look only at tasks and runs, never at a judge's verdict. Judges grade them like all others, but they get their own table and never enter the main scores. This leaves 915 clear runs, of which 187 failed; 655 of them are Claude runs, of which 104 failed. **[to fill: update with Qwen4 and Bolt]**
 
-The opposite mistake is rare. The maths verifier looks for the expected values anywhere among the tool results, so an agent can get an expression wrong and still pass because another calculation returns the same number. A second fixed rule checks, for every expression, that the last operation was really called with the right inputs. It finds 2 lucky passes among the 264 clear maths runs that passed (0.8%, 95% interval 0.2% to 2.7%). We went looking for them after a judge had pointed at both, so we leave the main scores as they are. **[to fill: update with the open agents]**
+The opposite mistake is rare. The maths verifier looks for the expected values anywhere among the tool results, so an agent can get an expression wrong and still pass because another calculation returns the same number. A second fixed rule checks, for every expression, that the last operation was really called with the right inputs. It finds 3 lucky passes among the 343 clear maths runs that passed (0.9%, 95% interval 0.3% to 2.5%). We wrote this rule after a judge had pointed at the first two, so we leave the main scores as they are. **[to fill: update with Qwen4 and Bolt]**
 
 ### 3.6 Checking the verifier by hand
 
@@ -133,8 +139,8 @@ It must reply in JSON with a short reason, a verdict and a confidence from 0 to 
 
 | Way | What the judge does | Size per judge |
 |---|---|---|
-| Pointwise | Says pass or fail | 980 runs |
-| Rubric | First scores five criteria (right target, complete, right arguments, nothing extra, based on tool results), then says pass or fail | 980 runs |
+| Pointwise | Says pass or fail | 1,260 runs |
+| Rubric | First scores five criteria (right target, complete, right arguments, nothing extra, based on tool results), then says pass or fail | 1,260 runs |
 | Pairwise | Sees one passed and one failed run of the same task and picks the one that passed. Each pair is shown in both orders | 200 pairs, 400 calls |
 | Final state only | Sees what the run left behind, not the steps | 300 runs |
 
@@ -187,10 +193,11 @@ Self-preference is measured against the other judges on the same runs. A plain p
 | Part | Calls | API cost |
 |---|---|---|
 | Five Claude agents, 700 runs | 5,252 | $14.20 |
+| Gemma and Qwen3.5 on our PC, 280 runs | 2,304 | $0 |
 | Trials, pilot and prompt tuning | 991 | $2.40 |
 | Opus 5.6 and Haiku 5.5 as judges, 700 runs in two ways | 2,806 | $8.97 |
 | The rest of their grading | **[to fill]** | **[to fill]** |
-| Open models, on NVIDIA's free tier | **[to fill]** | $0 |
+| Qwen4, Bolt and Lightning, on NVIDIA's free tier | **[to fill]** | $0 |
 
 Opus 5.6 grades through Anthropic's Batch API at half price. **[to fill: tokens and time for each experiment, from the cost table]**
 
@@ -198,7 +205,7 @@ Code, runs, verdicts and commands: https://github.com/grigysu/llm-judges-vs-veri
 
 ## 6. Results
 
-> **Not final.** These numbers cover the five Claude agents and the two Claude judges, graded on 29 December 2026: 700 runs, 655 of them clear. The open agents and judges, the pairs, the final-state runs and the edited messages are still missing and will change this section.
+> **Not final.** These numbers cover the five Claude agents and the two Claude judges, graded on 29 December 2026: 700 runs, 655 of them clear. The open agents' runs are not graded yet, and the open judges, the pairs, the final-state runs and the edited messages are still missing and will change this section.
 
 What we see so far:
 
@@ -286,7 +293,7 @@ On the 45 runs with a disputed expected answer, both judges mostly side with the
 | Task | Runs | Who is right |
 |---|---|---|
 | "Delete all my emails from leila from the last 5 days" | 5 | Unclear. It is 23:59, and one email was sent at 13:11 five days earlier. The expected answer includes it; Opus mostly counts it as too old |
-| Two calculation tasks | 2 | Opus. These are the two lucky passes from section 3.5: the agent got one value wrong, and another calculation returned the expected number |
+| Two calculation tasks | 2 | Opus. These are two of the lucky passes from section 3.5: the agent got one value wrong, and another calculation returned the expected number |
 | One calculation task | 1 | The verifier. With the rubric, Opus failed a run for a wrong sign that made no difference to the result |
 
 **Haiku.** It makes 48 mistakes as a pointwise judge, 28 of them on workplace runs. Two patterns stand out:
@@ -308,7 +315,8 @@ On the 45 runs with a disputed expected answer, both judges mostly side with the
 
 **The runs**
 - **Two environments with clear right answers.** WorkBench's authors describe its outcomes as "unique and unambiguous" [9], although we found exceptions. Judges are needed most where no such answer exists, and our results may not carry over to those tasks.
-- **Few and similar failures.** The clear Claude runs contain only 30 failed workplace runs, from 16 tasks, and in 18 of them the agent changed nothing at all. Such failures may be easier to spot than a wrong change.
+- **Few and similar failures.** The clear Claude runs contain only 30 failed workplace runs, from 16 tasks, and in 18 of them the agent changed nothing at all. Such failures may be easier to spot than a wrong change. Gemma and Qwen3.5 add 30 more, and in 25 of those the agent did change something. **[to fill: update with Qwen4 and Bolt]**
+- **Two agents run under limits of their own.** Gemma and Qwen3.5 are compressed, run without thinking and may write at most 4,000 tokens per reply. That is fine for producing runs to grade, but it is not a fair test of these models.
 - **Little evidence on Opus 5.6 grading itself.** Only 6 of its own clear runs failed, so we can say little about whether it excuses its own mistakes.
 - **One run per task.** We measure how results vary between tasks, not how one agent varies between tries.
 - **The tasks are public.** WorkBench has been online since 2024, and NVIDIA states that it trained some Nemotron models on selected examples from its version. Agents and judges may have seen similar tasks.
@@ -346,3 +354,5 @@ On the 45 runs with a disputed expected answer, both judges mostly side with the
 9. Styles et al. (2024). *WorkBench: a Benchmark Dataset for Agents in a Realistic Workplace Setting.* [arXiv:2405.00823](https://arxiv.org/abs/2405.00823)
 10. Guo et al. (2017). *On Calibration of Modern Neural Networks.* ICML. [arXiv:1706.04599](https://arxiv.org/abs/1706.04599)
 11. Hesterberg (2014). *What Teachers Should Know about the Bootstrap.* [arXiv:1411.5279](https://arxiv.org/abs/1411.5279)
+12. Google (2026). *Gemma 4 12B*, our file: [gemma-4-12B-it-qat-q4_0-gguf](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf)
+13. Qwen team (2026). *Qwen3.5 9B*, our file by Unsloth: [Qwen3.5-9B-GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF)

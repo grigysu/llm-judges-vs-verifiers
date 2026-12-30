@@ -67,7 +67,7 @@ class Gateway:
         self.limiter = limiter or Limiter(config)
         self.in_flight: dict[str, asyncio.Task] = {}
         self.batcher = Batcher(
-            config, store, lambda p: self._claude_client(p, os.environ.get(p.api_key_env)), self.limiter.sleep)
+            config, store, lambda p: self._claude_client(p, os.environ.get(p.api_key_env or "")), self.limiter.sleep)
 
     async def complete(self, body: dict, run: str, sample: int) -> tuple[dict, str]:
         """Return the reply and where it came from: "cache", "shared" or "fresh"."""
@@ -114,10 +114,10 @@ class Gateway:
 
     async def _fetch(self, model: Model, payload: dict, key: str, run: str, sample: int) -> dict:
         provider = self.config.providers[model.provider]
-        api_key = os.environ.get(provider.api_key_env)
+        api_key = os.environ.get(provider.api_key_env or "")
         if provider.api == "anthropic":
             self._claude_client(provider, api_key)  # fails here when there is no key and no sign-in
-        elif not api_key:
+        elif provider.api_key_env and not api_key:
             raise GatewayError(401, "invalid_api_key", f"{provider.api_key_env} is not set; add it to .env")
         if model.batch and not payload.get("tools"):  # an agent needs each reply before its next turn
             return await self.batcher.ask(model, payload, key, run, sample)
@@ -172,11 +172,11 @@ class Gateway:
         finally:
             self.store.finish_attempt(attempt_id, status, round(time.monotonic() - began, 3), usd)
 
-    async def _call_openai(self, provider: Provider, api_key: str, payload: dict):
+    async def _call_openai(self, provider: Provider, api_key: str | None, payload: dict):
         try:
             reply = await self.client.post(
                 f"{provider.base_url}/chat/completions", json=payload,
-                headers={"Authorization": f"Bearer {api_key}"}, timeout=self.config.retry.timeout_s,
+                headers={"Authorization": f"Bearer {api_key}"} if api_key else {}, timeout=self.config.retry.timeout_s,
             )
         except httpx.HTTPError as e:
             return NO_REPLY, {}, None, f"{type(e).__name__}: {e}"

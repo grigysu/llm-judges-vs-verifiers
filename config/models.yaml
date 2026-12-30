@@ -1,4 +1,4 @@
-# Every hosted model the project may call. The gateway refuses anything else,
+# Every model the project may call. The gateway refuses anything else,
 # so a typo or an unpinned model cannot slip into an experiment.
 #
 # Limits, checked 2026-12-28:
@@ -32,11 +32,29 @@ providers:
     rpm: 400
     max_concurrent: 16
     max_usd: 48
+  # Models on this PC, started with scripts/local_model.ps1. They need no key and cost nothing.
+  # Each has its own port, so a reply can never come from the wrong model.
+  local-gemma: {base_url: "http://127.0.0.1:8091/v1", rpm: 600, max_concurrent: 1}
+  local-qwen:  {base_url: "http://127.0.0.1:8092/v1", rpm: 600, max_concurrent: 1}
 
 models:
   bolt:      {provider: nvidia, id: nvidia/nemotron-3.5-bolt-e4b, rpm: 12, max_concurrent: 4}
   lightning: {provider: nvidia, id: nvidia/nemotron-3.5-lightning-30b-a3b, rpm: 12, max_concurrent: 4}
   qwen:      {provider: nvidia, id: qwen/qwen4-35b-a3b, rpm: 12, max_concurrent: 4}
+  # On this PC. The IDs are the model files, because the compression affects the results. Thinking is
+  # off, because Gym's messages would lose it between tool calls.
+  gemma-12b:
+    provider: local-gemma
+    id: gemma-4-12b-it-qat-q4_0
+    rpm: 600
+    max_concurrent: 1
+    extra_body: {max_tokens: 4000, chat_template_kwargs: {enable_thinking: false}}
+  qwen-9b:
+    provider: local-qwen
+    id: Qwen3.5-9B-UD-Q6_K_XL
+    rpm: 600
+    max_concurrent: 1
+    extra_body: {max_tokens: 4000, chat_template_kwargs: {enable_thinking: false}}
   # Spare, not in the current plan.
   minimax:   {provider: nvidia, id: minimaxai/minimax-m3.1-flash, rpm: 12, max_concurrent: 4}
   # Claude agents, all at low effort. opus-5.6 is also the large judge.
