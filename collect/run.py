@@ -2,8 +2,9 @@
 
   uv run python run.py --set pilot --agents haiku-5.5 qwen
 
-Start the gateway first. Rollouts go to ../data/rollouts/<set>/<env>__<agent>.jsonl. If some
-fail, run the same command again: finished model calls come from the gateway's cache.
+Start the gateway first. Rollouts go to ../data/rollouts/<set>/<env>__<agent>.jsonl, or to
+../data/local for `local`, your own model. If some fail, run the same command again: finished
+model calls come from the gateway's cache.
 
 Gym normally starts each server as its own process through /bin/bash. Here they all run in
 this process, each on its own local port, so the same script works on Windows.
@@ -101,6 +102,11 @@ async def last_error(session, gateway: str, run: str, agent: str) -> str | None:
         return None
 
 
+def default_folder(agent: str) -> Path:
+    """Somebody's own model stays out of the project's runs, or it would change every sample."""
+    return HERE.parent / "data" / ("local" if agent == "local" else "rollouts")
+
+
 async def gateway_is_up(gateway: str) -> bool:
     try:
         async with aiohttp.ClientSession() as session, session.get(f"{gateway}/health"):
@@ -142,7 +148,7 @@ async def collect(args) -> int:
                 slots = asyncio.Semaphore(args.concurrency)
                 rows = await asyncio.gather(*(one(agent, t, slots) for t in tasks if t["env"] == env))
                 good, bad = [r for r in rows if "error" not in r], [r for r in rows if "error" in r]
-                out = args.out / args.set / f"{env}__{agent}.jsonl"
+                out = (args.out or default_folder(agent)) / args.set / f"{env}__{agent}.jsonl"
                 if good:
                     out.parent.mkdir(parents=True, exist_ok=True)
                     with open(out, "w", encoding="utf-8", newline="\n") as f:
@@ -168,7 +174,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--set", required=True, choices=sorted(p.stem for p in (HERE / "tasks").glob("*.jsonl")))
     parser.add_argument("--agents", nargs="+", required=True, help="short model names from config/models.yaml")
-    parser.add_argument("--out", type=Path, default=HERE.parent / "data" / "rollouts")
+    parser.add_argument("--out", type=Path, help="default: data/rollouts, or data/local for the agent `local`")
     parser.add_argument("--gateway", default="http://127.0.0.1:8080")
     parser.add_argument("--sample", type=int, default=0, help="use a new number to repeat runs instead of reusing them")
     parser.add_argument("--concurrency", type=int, default=2, help="runs at once per agent")

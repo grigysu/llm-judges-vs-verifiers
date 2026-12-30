@@ -64,7 +64,7 @@ def make_config(**overrides):
     }
     for section, values in overrides.items():
         for key, value in values.items():
-            raw[section][key] = {**raw[section][key], **value} if isinstance(value, dict) else value
+            raw[section][key] = {**raw[section].get(key, {}), **value} if isinstance(value, dict) else value
     return parse_config(raw)
 
 

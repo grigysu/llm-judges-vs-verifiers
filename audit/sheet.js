@@ -56,7 +56,7 @@ function finish() {
   return [el("div", { class: "body" },
     el("h1", null, left.length ? `${left.length} runs still need an answer` : "All done. Save your answers"),
     left.length ? el("div", { class: "args" }, left.map(i => el("button", { onclick: () => goTo(i) }, `Run ${i + 1}`))) : null,
-    el("p", null, "Your browser keeps the answers on this PC. The file is what counts: put it in the folder audit/answers and share it as TEAM.md explains."),
+    el("p", null, "Your browser keeps the answers on your computer. The file is what counts: put it in the folder audit/answers and share it as TEAM.md explains."),
     el("p", null, el("button", { class: "main", onclick: () => told.replaceChildren(`Saved ${save()} in your downloads folder.`) }, left.length ? "Save what I have" : "Save my answers")),
     told),
   el("footer", null, el("button", { onclick: () => goTo(RUNS.length - 1) }, "Back"))];

@@ -2,7 +2,7 @@
 
 You run two open models as agents and two as judges, on your own free NVIDIA key. It is about 20 minutes of setup, then commands that run by themselves. No Claude account, GPU or WSL2 needed.
 
-`qwen` always means Qwen4 on NVIDIA. `qwen-9b` is another model, Qwen3.5 9B, which already ran on the main PC.
+`qwen` always means Qwen4 on NVIDIA. `qwen-9b` is another model, Qwen3.5 9B, whose runs are already in the project.
 
 ## Set up once
 

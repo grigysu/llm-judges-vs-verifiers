@@ -53,7 +53,8 @@ async def grade(args) -> int:
 
     async def one(client: httpx.AsyncClient, judge: str) -> int:
         rows = await run_judge(client, args.gateway, judge, args.mode, jobs)
-        write_jsonl(args.out / f"{args.mode}__{judge}.jsonl", rows)
+        folder = args.out or Path("data/local/judgments" if judge == "local" else "data/judgments")
+        write_jsonl(folder / f"{args.mode}__{judge}.jsonl", rows)
         valid = [r for r in rows if r["valid"]]
         errors = [r["error"] for r in rows if r["error"]]
         clear, disputed = [r for r in valid if not r.get("disputed")], [r for r in valid if r.get("disputed")]
@@ -95,7 +96,7 @@ def main() -> int:
     run.add_argument("--mode", choices=MODES, required=True)
     run.add_argument("--judges", nargs="+", required=True)
     run.add_argument("--trajectories", nargs="+", required=True)
-    run.add_argument("--out", type=Path, default=Path("data/judgments"))
+    run.add_argument("--out", type=Path, help="default: data/judgments, or data/local/judgments for the judge `local`")
     run.add_argument("--gateway", default="http://127.0.0.1:8080")
     run.add_argument("--pairs", type=int, default=200)
     run.add_argument("--final-states", type=int, default=300, help="how many runs to grade in final_state mode")

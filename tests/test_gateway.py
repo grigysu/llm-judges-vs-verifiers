@@ -31,12 +31,39 @@ async def test_alias_becomes_full_id_and_key_is_added():
     assert len(rig.fake.seen) == 1  # alias and ID share one cache entry
 
 
-async def test_model_on_this_pc_needs_no_key_and_gets_none(monkeypatch):
+async def test_your_own_server_needs_no_key_and_gets_none(monkeypatch):
     rig = Rig(providers={"p": {"api_key_env": None}})
     assert (await rig.ask()).status_code == 200
     assert rig.fake.seen[0]["auth"] is None
     monkeypatch.delenv("FAKE_KEY")
     assert (await rig.ask(model="c")).status_code == 401  # a hosted model still needs its key
+
+
+LOCAL = {"providers": {"local": {"base_url": "$LOCAL_URL", "rpm": 600, "max_concurrent": 2}},
+         "models": {"local": {"provider": "local", "id": "$LOCAL_MODEL", "rpm": 600, "max_concurrent": 2}}}
+
+
+async def test_your_own_model_is_set_in_env(monkeypatch):
+    for name in ("LOCAL_URL", "LOCAL_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    rig = Rig(**LOCAL)
+    reply = await rig.ask(model="local")
+    assert reply.status_code == 400 and "LOCAL_URL is not set; add it to .env" in reply.json()["error"]["message"]
+    assert "$LOCAL_MODEL" not in (await rig.client.get("/v1/models")).text
+    monkeypatch.setenv("LOCAL_URL", "http://fake/v1/")
+    monkeypatch.setenv("LOCAL_MODEL", "vendor/a")  # may be the name of a hosted model too
+    rig = Rig(**LOCAL)
+    assert (await rig.ask(model="local")).status_code == 200
+    assert (rig.fake.seen[0]["body"]["model"], rig.fake.seen[0]["auth"]) == ("vendor/a", None)
+
+
+async def test_a_stopped_local_server_is_reported_at_once(monkeypatch):
+    monkeypatch.setenv("LOCAL_URL", "http://127.0.0.1:9/v1")
+    monkeypatch.setenv("LOCAL_MODEL", "m")
+    rig = Rig(**LOCAL)
+    rig.app.state.gateway.client = httpx.AsyncClient()  # a real connection, to a port where nothing listens
+    reply = await rig.ask(model="local")
+    assert reply.status_code == 400 and "no model server answers at http://127.0.0.1:9/v1" in reply.json()["error"]["message"]
 
 
 async def test_anything_that_changes_the_reply_changes_the_key():
@@ -235,11 +262,8 @@ def test_shipped_config_is_valid(tmp_path, monkeypatch):
     config = load_config()
     assert {"bolt", "lightning", "qwen", "minimax"} <= set(config.models)
     for provider in config.providers.values():
-        # Only a model on this PC may go without a key and without https.
-        local = provider.base_url.startswith("http://127.0.0.1:")
-        assert local if provider.api_key_env is None else provider.base_url.startswith("https://")
-    local = [p.base_url for p in config.providers.values() if p.api_key_env is None]
-    assert len(local) == len(set(local))  # one port per model
+        # Only your own local server may go without a key and without https.
+        assert provider.name == "local" if provider.api_key_env is None else provider.base_url.startswith("https://")
     env = tmp_path / ".env"
     env.write_text("# note\nNEW_KEY = 'abc'\nEMPTY=\nFAKE_KEY=other\n")
     monkeypatch.delenv("NEW_KEY", raising=False)

@@ -1,6 +1,6 @@
 # Project G: Can LLM Judges Grade Agents?
 
-All LLM calls go through a small local gateway: to hosted APIs, or to two models on this PC. See [REPORT.md](REPORT.md) for the report (a draft, with first results), [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
+All LLM calls go through a small local gateway, to hosted APIs or to [your own local model](#use-your-own-local-model). See [REPORT.md](REPORT.md) for the report (a draft, with first results), [PLAN.md](PLAN.md) for the experiments, and [TEAM.md](TEAM.md) if you only run the open models.
 
 ## Set up
 
@@ -113,15 +113,30 @@ It picks the three runs itself: the judges are right, they disagree, they are al
 - The tool list and the run so far are cached at Anthropic, which makes later turns much cheaper.
 - A tool's `strict` flag is ignored for Claude. Forcing a tool call and images are refused.
 
-## Models on this PC
+## Use your own local model
 
-`gemma-12b` and `qwen-9b` are agents that run with [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) (tested with build 13805) on a 16 GB NVIDIA card. They need no key and cost nothing. Only one fits on the card at a time.
+Any server that speaks the OpenAI chat format works, such as llama.cpp, Ollama, LM Studio or vLLM. The model needs tool calls to run as an agent; any chat model can be a judge.
 
-```
-.\scripts\local_model.ps1 gemma-12b -From C:\path\to\folder
-```
+1. Start your server and give the model at least 32,000 tokens of context. The list of office tools alone takes 4,000 to 6,000.
+2. Put its address and the model's name in `.env`, then start the gateway (or restart it):
+   ```
+   LOCAL_URL=http://127.0.0.1:11434/v1
+   LOCAL_MODEL=the-name-your-server-uses
+   ```
+3. In a second window, run it as an agent on the 10 pilot tasks. This prints how many it passed:
+   ```
+   uv sync --project collect
+   uv run --project collect python collect/run.py --set pilot --agents local
+   ```
+4. Or let it judge our 40 pilot runs. This prints how often it agrees with the checker:
+   ```
+   uv run python -m judge import data/rollouts/pilot --out data/trajectories/pilot
+   uv run python -m judge run --mode pointwise --judges local --trajectories "data/trajectories/pilot/*.jsonl"
+   ```
 
-The folder holds `llama.cpp\` and `models\`, with `gemma-4-12b-it-qat-q4_0.gguf` from [Google](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) and `Qwen3.5-9B-UD-Q6_K_XL.gguf` from [Unsloth](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF). Leave that window open, start the gateway, then run `collect/run.py` with `--agents gemma-12b --concurrency 1`.
+The gateway uses port 8080, and so does llama.cpp unless you tell it otherwise, so start llama.cpp with another `--port`. If the model has a thinking mode, turn it off for agent runs: Gym loses the thinking between tool calls. One reply may take at most 10 minutes, so a large model without a graphics card is too slow.
+
+It needs no key and costs nothing. The results go to `data/local/`, which git ignores, so they never mix with the project's own.
 
 ## NeMo Gym agents
 

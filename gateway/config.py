@@ -16,7 +16,7 @@ class Provider:
     base_url: str
     rpm: float
     max_concurrent: int
-    api_key_env: str | None = None  # none for a model on this PC
+    api_key_env: str | None = None  # none for your own local server
     requests_per_day: int | None = None
     api: str = "openai"  # or "anthropic"
     max_usd: float | None = None  # stop calling once this much has been spent, ever
@@ -74,9 +74,16 @@ class Config:
         return next((m for m in self.models.values() if m.id == name), None)
 
 
+def from_env(value: str) -> str:
+    """"$LOCAL_URL" stands for that line in .env. If it is not set it stays as it is, and the
+    gateway says so when somebody calls the model."""
+    return os.environ.get(value[1:], value) if value.startswith("$") else value
+
+
 def parse_config(raw: dict) -> Config:
-    providers = {name: Provider(name=name, **p) for name, p in raw["providers"].items()}
-    models = {alias: Model(alias=alias, **m) for alias, m in raw["models"].items()}
+    providers = {name: Provider(name=name, **{**p, "base_url": from_env(p["base_url"]).rstrip("/")})
+                 for name, p in raw["providers"].items()}
+    models = {alias: Model(alias=alias, **{**m, "id": from_env(m["id"])}) for alias, m in raw["models"].items()}
     for model in models.values():
         if model.provider not in providers:
             raise ValueError(f"model {model.alias!r} uses unknown provider {model.provider!r}")
@@ -86,7 +93,7 @@ def parse_config(raw: dict) -> Config:
             raise ValueError(f"model {model.alias!r}: batch works only with Anthropic")
         if model.price and set(model.price) != {"input", "output", "cache_read", "cache_write"}:
             raise ValueError(f"model {model.alias!r}: price needs input, output, cache_read and cache_write")
-    ids = [m.id for m in models.values()]
+    ids = [m["id"] for m in raw["models"].values()]  # as written: a local copy may share a hosted model's name
     if len(ids) != len(set(ids)):
         raise ValueError("two models share the same id")
     return Config(providers, models, Retry(**raw.get("retry", {})))

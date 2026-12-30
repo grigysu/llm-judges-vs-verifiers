@@ -100,6 +100,12 @@ def test_a_missing_gateway_is_explained(tmp_path):
     assert done.returncode == 2 and "Start it first" in done.stdout
 
 
+def test_your_own_model_stays_out_of_the_projects_runs():
+    from run import default_folder
+    assert default_folder("local").parts[-2:] == ("data", "local")
+    assert default_folder("qwen").parts[-2:] == ("data", "rollouts")
+
+
 def calls(*pairs):
     return {"response": {"output": [{"type": "function_call", "name": n, "arguments": json.dumps(a)} for n, a in pairs]}}
 

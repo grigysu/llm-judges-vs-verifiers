@@ -114,6 +114,9 @@ class Gateway:
 
     async def _fetch(self, model: Model, payload: dict, key: str, run: str, sample: int) -> dict:
         provider = self.config.providers[model.provider]
+        for setting in (provider.base_url, model.id):
+            if setting.startswith("$"):
+                raise GatewayError(400, "not_set_up", f"{setting[1:]} is not set; add it to .env and restart the gateway")
         api_key = os.environ.get(provider.api_key_env or "")
         if provider.api == "anthropic":
             self._claude_client(provider, api_key)  # fails here when there is no key and no sign-in
@@ -179,6 +182,8 @@ class Gateway:
                 headers={"Authorization": f"Bearer {api_key}"} if api_key else {}, timeout=self.config.retry.timeout_s,
             )
         except httpx.HTTPError as e:
+            if isinstance(e, httpx.ConnectError) and not provider.api_key_env:  # waiting will not start it
+                raise GatewayError(400, "server_down", f"no model server answers at {provider.base_url}. Is it running?") from None
             return NO_REPLY, {}, None, f"{type(e).__name__}: {e}"
         if reply.status_code != 200:
             return reply.status_code, reply.headers, None, reply.text[:300]
@@ -262,6 +267,7 @@ def create_app(config: Config, store: Store, client: httpx.AsyncClient | None = 
     async def models():
         return {"object": "list", "data": [
             {"id": m.id, "object": "model", "owned_by": m.provider, "alias": m.alias} for m in config.models.values()
+            if not m.id.startswith("$")
         ]}
 
     @app.get("/health")

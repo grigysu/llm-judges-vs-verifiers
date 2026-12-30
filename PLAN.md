@@ -1,6 +1,6 @@
 # Project G plan: Can LLM Judges Grade Agents?
 
-Every LLM call goes to a hosted API, except two extra agents: Gemma 4 12B and Qwen3.5 9B run on this PC.
+Every LLM call goes to a hosted API, except for two extra agents, Gemma 4 12B and Qwen3.5 9B, which ran on a local model server.
 Model lists, docs and limits were checked on 2026-12-28. The five Claude models have answered real calls; no NVIDIA model has yet.
 The gateway, the judge runner and the NeMo Gym collector are built and piloted with Claude; see [README.md](README.md). Teammates start at [TEAM.md](TEAM.md).
 
@@ -9,18 +9,17 @@ The gateway, the judge runner and the NeMo Gym collector are built and piloted w
 | Item | Choice |
 |---|---|
 | Question | How far can an LLM judge replace a programmatic verifier when grading agent trajectories, and which fixes help? |
-| Agent models | Claude Opus 5, Opus 5.6, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B on NVIDIA, Gemma 4 12B and Qwen3.5 9B on this PC |
+| Agent models | Claude Opus 5, Opus 5.6, Sonnet 5, Sonnet 5.6 and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Bolt E4B on NVIDIA, Gemma 4 12B and Qwen3.5 9B on a local server |
 | Judge models | Claude Opus 5.6 (large) and Haiku 5.5; open models Qwen4 35B and Nemotron 3.5 Lightning 30B |
 | Harness | NeMo Gym v0.7.1 for agents and verifiers; our own judge runner |
 | Evaluation set | 1,260 trajectories: 9 agents x (70 `workplace_assistant` + 70 `math_advanced_calculations` tasks) |
-| Compute | Anthropic's API for Claude, under $50; NVIDIA API Catalog for the hosted open models; this PC for the two local agents (RTX 5070 Ti, 16 GB) and for everything that is not an LLM |
+| Compute | Anthropic's API for Claude, under $50; NVIDIA API Catalog for the hosted open models. Everything that is not an LLM runs on a normal Windows laptop or desktop without a GPU |
 
 ## What runs where
 
-| Hosted (LLM) | This PC |
+| Hosted (LLM) | Local (not an LLM) |
 |---|---|
-| Agent turns of seven agents | Agent turns of Gemma 4 12B and Qwen3.5 9B, with llama.cpp |
-| | NeMo Gym servers, tools and databases |
+| Agent turns | NeMo Gym servers, tools and databases |
 | Judge calls | Verifiers (`verify()`), which give the ground truth |
 | Armenian translation and its judges (stretch) | Gateway: cache, throttle, cost log |
 | | Bias edits, statistics, plots, chrF |
@@ -40,15 +39,16 @@ Gym also needs Python 3.13.14 or newer. NVIDIA doesn't support this setup, so ke
 | `claude-opus-5-6` | not published | yes | yes | Anthropic |
 | `qwen/qwen4-35b-a3b` | 35B (3B) | yes | yes | NVIDIA |
 | `nvidia/nemotron-3.5-bolt-e4b` | 8B (4B effective) | yes | | NVIDIA |
-| `gemma-4-12b-it-qat-q4_0` | 12B, 4-bit | yes | | this PC |
-| `Qwen3.5-9B-UD-Q6_K_XL` | 9B, 6-bit | yes | | this PC |
+| `gemma-4-12b-it-qat-q4_0` | 12B, 4-bit | yes | | local server |
+| `Qwen3.5-9B-UD-Q6_K_XL` | 9B, 6-bit | yes | | local server |
 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 30B (3B) | | yes | NVIDIA |
 
 - Four judges: Opus 5.6 is the large one, Haiku 5.5 the small Claude one, and two are open models. The brief needs at least 3.
 - Self-preference needs a judge that is also an agent. Opus 5.6, Haiku and Qwen are all both, so we can test it three times. For Opus it rests on few failures: it failed only 14 of its 140 runs, and 8 of those have disputed answers (see below).
 - We also measure family preference: are the Claude judges easier on Claude runs than the open judges are?
 - The weaker open agents are there to produce failures: if every agent passes, kappa means little. Gemma and Qwen3.5 were added on 2026-12-30 for this reason, before any judge had graded their runs.
-- Gemma and Qwen3.5 are compressed copies that fit a 16 GB card. They run with thinking off, because Gym's messages would lose it between tool calls. Their results say nothing about the full models.
+- Gemma and Qwen3.5 are compressed copies. They ran with thinking off, because Gym's messages would lose it between tool calls. Their results say nothing about the full models.
+- Those two are finished, and nobody has to run them again: their runs are in `data/rollouts/main`. To try another local model, see the README.
 - Qwen3.5 9B is an older relative of the judge Qwen4. It counts as another model in the self-preference test, so say so when reporting it.
 - All Claude models run at low effort and at their default sampling, because they reject `temperature`. The open judges use temperature 0. Say so in the report.
 - Anthropic doesn't publish model sizes, so don't claim any.
@@ -308,7 +308,7 @@ Run steps 4 and 5 close together, because free models can disappear within weeks
 
 | Person | Owns |
 |---|---|
-| 1 (this PC) | Gateway, Gym, the five Claude agents, Opus 5.6 and Haiku 5.5 as judges |
+| 1 | Gateway, Gym, the five Claude agents, Opus 5.6 and Haiku 5.5 as judges |
 | 2 | Qwen and Bolt as agents, Qwen and Lightning as judges, on their own NVIDIA key |
 | 3 | Bias edits, final-state view, statistics, plots, viewer; second NVIDIA key if needed |
 | All | Hand check of 50 runs, Armenian ratings, report |

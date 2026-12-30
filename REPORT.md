@@ -73,12 +73,12 @@ A first pilot on 10 easier tasks was too easy: four Claude agents passed 37 of 4
 | Claude Haiku 5.5 | `claude-haiku-5-5` | Anthropic |
 | Qwen4 35B | `qwen/qwen4-35b-a3b` | NVIDIA |
 | Nemotron 3.5 Bolt | `nvidia/nemotron-3.5-bolt-e4b` | NVIDIA |
-| Gemma 4 12B | `gemma-4-12b-it-qat-q4_0` | our PC |
-| Qwen3.5 9B | `Qwen3.5-9B-UD-Q6_K_XL` | our PC |
+| Gemma 4 12B | `gemma-4-12b-it-qat-q4_0` | local server |
+| Qwen3.5 9B | `Qwen3.5-9B-UD-Q6_K_XL` | local server |
 
 All agents use Gym's own simple agent loop, one run per task. The Claude models run at low effort to limit cost, and at their default sampling because they don't accept a temperature. The open agents run at temperature 1.0.
 
-Gemma [12] and Qwen3.5 [13] run on one 16 GB graphics card with llama.cpp. They are compressed copies (4-bit and 6-bit) with thinking turned off, because Gym's messages would lose it between tool calls. We added them after the Claude runs had been graded, to get more failed runs to test the judges on. Their pass rates describe these copies, not the full models.
+Gemma [12] and Qwen3.5 [13] ran on a local llama.cpp server. They are compressed copies (4-bit and 6-bit) with thinking turned off, because Gym's messages would lose it between tool calls. We added them after the Claude runs had been graded, to get more failed runs to test the judges on. Their pass rates describe these copies, not the full models.
 
 ### 3.4 The runs
 
@@ -193,7 +193,7 @@ Self-preference is measured against the other judges on the same runs. A plain p
 | Part | Calls | API cost |
 |---|---|---|
 | Five Claude agents, 700 runs | 5,252 | $14.20 |
-| Gemma and Qwen3.5 on our PC, 280 runs | 2,304 | $0 |
+| Gemma and Qwen3.5 on a local server, 280 runs | 2,304 | $0 |
 | Trials, pilot and prompt tuning | 991 | $2.40 |
 | Opus 5.6 and Haiku 5.5 as judges, 980 runs in two ways | 3,932 | $12.84 |
 | The rest of their grading | **[to fill]** | **[to fill]** |
@@ -325,6 +325,7 @@ So both judges read these tasks as most agents did. This supports our choice to 
 - **Two environments with clear right answers.** WorkBench's authors describe its outcomes as "unique and unambiguous" [9], although we found exceptions. Judges are needed most where no such answer exists, and our results may not carry over to those tasks.
 - **Few and similar failures.** The clear Claude runs contain only 30 failed workplace runs, from 16 tasks, and in 18 of them the agent changed nothing at all. Such failures may be easier to spot than a wrong change. Gemma and Qwen3.5 add 30 more, and in 25 of those the agent did change something. **[to fill: update with Qwen4 and Bolt]**
 - **Two agents run under limits of their own.** Gemma and Qwen3.5 are compressed, run without thinking and may write at most 4,000 tokens per reply. That is fine for producing runs to grade, but it is not a fair test of these models.
+- **We don't provide a setup for repeating those two agents.** Their runs are in the repository, so all grading and analysis can be repeated without them. New runs would depend on the reader's own model server and could differ.
 - **Little evidence on Opus 5.6 grading itself.** Only 6 of its own clear runs failed, so we can say little about whether it excuses its own mistakes.
 - **One run per task.** We measure how results vary between tasks, not how one agent varies between tries.
 - **The tasks are public.** WorkBench has been online since 2024, and NVIDIA states that it trained some Nemotron models on selected examples from its version. Agents and judges may have seen similar tasks.
